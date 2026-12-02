@@ -21,7 +21,7 @@
               { "key": "score", "label": "응시 점수", "format": "score" },
               { "key": "taskScore", "label": "과제 점수", "format": "score" },
               { "key": "runs", "label": "완주", "format": "text" },
-              { "key": "submitTime", "label": "제출 시간", "format": "seconds" },
+              { "key": "submitTime", "label": "제출 시각", "format": "seconds" },
               { "key": "timeScore", "label": "시간 점수", "format": "score" },
               { "key": "exploration", "label": "탐사율", "format": "percent" },
               { "key": "consistency", "label": "일치율", "format": "percent" },

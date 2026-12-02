@@ -64,6 +64,7 @@ export interface AttemptResult {
   round: number
   completed: boolean
   submittedAt?: string
+  submitTimeSeconds?: number | null
   explorationRate: number | null
   consistencyRate: number | null
   contacts: number | null
@@ -71,6 +72,14 @@ export interface AttemptResult {
   communicationSavings: number | null
   finalScore: number | null
   measurementStatus: string
+}
+
+export interface ResultsSnapshot {
+  schemaVersion: 1
+  updatedAt: string
+  teams: Team[]
+  leaderboard: LeaderboardResult[]
+  attempts: AttemptResult[]
 }
 
 export interface TeamAttempts {

@@ -3,10 +3,14 @@ import { computed, ref, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useChallengeStore } from '../stores/challenge'
 import AppIcon from '../components/ui/AppIcon.vue'
+import ResultsPreviewBanner from '../components/layout/ResultsPreviewBanner.vue'
+import type { AttemptResult } from '../types/challenge'
 
 const store = useChallengeStore()
 const route = useRoute()
 const router = useRouter()
+const isPreview = computed(() => route.query.preview === 'excel')
+const preview = computed(() => isPreview.value ? store.workbookPreview : null)
 const expandedTeamId = ref<string | null>(null)
 const param = (value: string | string[] | undefined) => typeof value === 'string' ? value : ''
 const activeScenario = computed(
@@ -20,25 +24,28 @@ const activeTask = computed(
   ) ?? activeScenario.value?.tasks.find((task) => task.status === 'active')
 )
 const teamRows = computed(
-  () => activeScenario.value && activeTask.value ? store.attemptsByTask(activeScenario.value.id, activeTask.value.id) : []
+  () => activeScenario.value && activeTask.value
+    ? store.attemptsByTask(activeScenario.value.id, activeTask.value.id, preview.value?.snapshot) : []
 )
 const selectedTeam = computed(() => teamRows.value.find((team) => team.teamId === expandedTeamId.value))
 
 watchEffect(() => {
   if (activeScenario.value && activeTask.value && (!route.params.scenarioId || !route.params.taskId))
-    router.replace(`/attempts/${activeScenario.value.id}/${activeTask.value.id}`)
+    router.replace({ path: `/attempts/${activeScenario.value.id}/${activeTask.value.id}`, query: route.query })
 })
 
 function selectScenario(id: string) {
   const scenario = store.scenarioById(id)
   const task = scenario?.tasks.find((item) => item.status === 'active')
-  if (task) router.push(`/attempts/${id}/${task.id}`)
+  if (task) 
+    router.push({ path: `/attempts/${id}/${task.id}`, query: route.query })
 }
 function toggleTeam(teamId: string) {
   expandedTeamId.value = expandedTeamId.value === teamId ? null : teamId
 }
-function formatDate(value?: string) {
-  return value ? new Date(value).toLocaleString(
+function formatSubmittedTime(attempt?: AttemptResult) {
+  if (attempt?.submitTimeSeconds != null) return `${attempt.submitTimeSeconds}초`
+  return attempt?.submittedAt ? new Date(attempt.submittedAt).toLocaleString(
     'ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }
   ) : '없음'
 }
@@ -55,12 +62,14 @@ function formatScore(value: number | null) {
         <h1><strong>응시 상세</strong></h1>
         <p class="font-medium">팀별 응시 현황과 회차별 측정 결과를 확인하세요.</p>
       </div>
-      <button class="data-page-action refresh-action" :disabled="store.loading" @click="store.load">
+      <button v-if="!isPreview" class="data-page-action refresh-action" :disabled="store.loading" @click="store.load">
         새로고침
       </button>
     </div>
-    <p v-if="store.loading" class="panel" role="status">응시 데이터를 불러오는 중입니다…</p>
-    <section v-else-if="store.error" class="panel">
+    <ResultsPreviewBanner v-if="isPreview" :file-name="preview?.fileName" :public-path="route.path" />
+    <template v-if="isPreview && !preview"></template>
+    <p v-else-if="store.loading && !preview" class="panel" role="status">응시 데이터를 불러오는 중입니다…</p>
+    <section v-else-if="store.error && !preview" class="panel">
       <h2>데이터를 표시할 수 없습니다.</h2>
       <p class="form-error" role="alert">
         {{ store.error }}
@@ -70,7 +79,7 @@ function formatScore(value: number | null) {
       </button>
     </section>
     <template v-else>
-      <div v-if="store.warnings.length" class="panel" role="status">
+      <div v-if="!isPreview && store.warnings.length" class="panel" role="status">
         <b>일부 데이터가 제외되었습니다.</b>
         <ul>
           <li v-for="warning in store.warnings" :key="warning">
@@ -98,7 +107,7 @@ function formatScore(value: number | null) {
           <div class="task-segments" aria-label="세부 태스크 선택">
           <RouterLink v-for="task in activeScenario.tasks" 
             :key="task.id" 
-            :to="task.status === 'active' ? `/attempts/${activeScenario.id}/${task.id}` : route.fullPath" 
+            :to="task.status === 'active' ? { path: `/attempts/${activeScenario.id}/${task.id}`, query: route.query } : route.fullPath"
             :aria-current="task.id === activeTask?.id ? 'page' 
             : undefined" :aria-disabled="task.status !== 'active'" 
             :class="{ disabled: task.status !== 'active' }"
@@ -158,7 +167,7 @@ function formatScore(value: number | null) {
                     </td>
                     <td>{{ team.attempts[0]?.round }}회차</td>
                     <td>{{ team.attempts[0]?.completed ? '예' : '아니요' }}</td>
-                    <td>{{ formatDate(team.attempts[0]?.submittedAt) }}</td>
+                    <td>{{ formatSubmittedTime(team.attempts[0]) }}</td>
                     <td class="cell-score">{{ formatScore(team.attempts[0]?.finalScore ?? null) }}</td>
                     <td>
                       <span class="status-pill" :class="String(team.attempts[0]?.measurementStatus ?? '').replaceAll(' ', '-')">
@@ -217,7 +226,7 @@ function formatScore(value: number | null) {
               <tr v-for="attempt in selectedTeam.attempts" :key="attempt.attemptId">
                 <td>{{ attempt.round }}</td>
                 <td>{{ attempt.completed ? '예' : '아니요' }}</td>
-                <td>{{ formatDate(attempt.submittedAt) }}</td>
+                <td>{{ formatSubmittedTime(attempt) }}</td>
                 <td>{{ attempt.explorationRate === null ? '—' : `${attempt.explorationRate}%` }}</td>
                 <td>{{ attempt.consistencyRate === null ? '—' : `${attempt.consistencyRate}%` }}</td>
                 <td>{{ attempt.contacts ?? '—' }}</td><td>{{ formatScore(attempt.taskScore) }}</td>

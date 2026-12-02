@@ -30,7 +30,7 @@ const routes = [
     path: '/submit',
     name: 'submit',
     component: () => import('../views/SubmitView.vue'),
-    meta: { title: 'Submit' },
+    meta: { title: '엑셀 업로드' },
   },
   { path: '/:pathMatch(.*)*', redirect: '/overview' },
 ]
