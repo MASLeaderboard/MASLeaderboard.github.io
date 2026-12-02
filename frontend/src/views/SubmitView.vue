@@ -48,7 +48,9 @@ async function selectFile(event: Event) {
     }
     const result = importResultsWorkbook(bytes, store.scenarios, store.teams)
     issues.value = result.issues
-    if (result.snapshot) store.workbookPreview = { fileName: file.name, snapshot: result.snapshot }
+    if (result.snapshot) {
+      store.workbookPreview = { fileName: file.name, snapshot: result.snapshot, warnings: result.warnings ?? [] }
+    }
   } catch {
     issues.value = [{ sheet: '파일', message: '엑셀 파일을 읽을 수 없습니다. 파일을 열어 .xlsx 형식으로 다시 저장하세요.' }]
   } finally {
@@ -123,6 +125,11 @@ function downloadResults() {
       <p v-if="hasRemovals" class="rounded-lg bg-amber-50 p-3 text-amber-950">
         업로드 파일에 기존 팀이 빠져 있거나 공개 중인 결과보다 건수가 적습니다. 전체 교체 전에 누락 여부를 확인하세요.
       </p>
+      <ul v-if="preview.warnings.length" class="list-disc rounded-lg bg-amber-50 py-3 pl-8 pr-3 text-amber-950" aria-label="변환 안내">
+        <li v-for="warning in preview.warnings" :key="`${warning.sheet}-${warning.row}-${warning.column}`">
+          <strong>{{ warning.sheet }} {{ warning.row }}행 · {{ warning.column }}</strong> {{ warning.message }}
+        </li>
+      </ul>
       <div class="flex flex-wrap gap-3">
         <RouterLink class="secondary-button" :to="{ name: 'leaderboard', params: { scenarioId: preview.snapshot.leaderboard[0]?.scenarioId, taskId: preview.snapshot.leaderboard[0]?.taskId }, query: previewQuery }">
           리더보드 미리보기

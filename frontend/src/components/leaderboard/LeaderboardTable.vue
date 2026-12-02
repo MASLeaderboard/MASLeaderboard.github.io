@@ -11,6 +11,7 @@ function raw(row: RankedResult, key: string): MetricValue {
   if (key === 'score') return row.score
   if (key === 'team') return row.teamName
   if (key === 'formula') return row.metrics.formula ?? row.rank
+  if (key === 'gradedAt') return row.gradedAt ?? null
   return row.metrics[key] ?? null
 }
 const sortedRows = computed(() => [...props.rows].sort((a, b) => {
@@ -47,10 +48,20 @@ function display(value: MetricValue, format: LeaderboardColumn['format']) {
   if (format === 'megabytes') {
     return `${value} MB`
   }
+  if (format === 'bytes') {
+    return `${value.toLocaleString('ko-KR')} B`
+  }
   if (format === 'number') {
-    return Number.isInteger(value) ? String(value) : value.toFixed(3)
+    return value.toLocaleString('ko-KR', { useGrouping: false, maximumFractionDigits: 12 })
   }
   return String(value)
+}
+function formatColumn(value: MetricValue, column: LeaderboardColumn) {
+  if (column.key === 'gradedAt' && typeof value === 'string') {
+    return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit' })
+      .format(new Date(value))
+  }
+  return display(value, column.format)
 }
 </script>
 
@@ -78,7 +89,7 @@ function display(value: MetricValue, format: LeaderboardColumn['format']) {
           <span v-else-if="column.format === 'status'" class="status-pill" :class="String(raw(row, column.key) ?? '').replaceAll(' ', '-')">
             {{ display(raw(row, column.key), column.format) }}
           </span>
-          <template v-else>{{ display(raw(row, column.key), column.format) }}</template>
+          <template v-else>{{ formatColumn(raw(row, column.key), column) }}</template>
         </td>
       </tr>
       <tr v-if="config.baseline" class="baseline-row">

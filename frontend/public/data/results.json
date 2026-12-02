@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "updatedAt": "2026-11-30T05:32:55.921Z",
+  "schemaVersion": 2,
+  "updatedAt": "2026-12-02T03:00:28.524Z",
   "teams": [
     {
       "teamId": "team-007",
@@ -39,15 +39,15 @@
       "status": "COMPLETED",
       "metrics": {
         "runs": "15/15",
-        "taskScore": 0.491,
         "submitTime": 402,
+        "taskScore": 0.491,
         "timeScore": 0.33,
         "exploration": 97,
         "consistency": 95,
         "collisions": 9,
-        "communication": 64,
-        "modelSize": 0.42,
-        "reproduction": "재현됨"
+        "communication": 0.64,
+        "communicationBytes": 420000,
+        "reproduction": "재현 확인"
       }
     },
     {
@@ -61,12 +61,12 @@
       "status": "COMPLETED",
       "metrics": {
         "found": "14/15",
-        "taskScore": 0.777,
         "foundTime": 61,
+        "taskScore": 0.777,
         "timeScore": 0.87,
         "collisions": 9,
-        "communication": 31,
-        "modelSize": 18,
+        "communication": 0.31,
+        "communicationBytes": 18000000,
         "reproduction": "확인 중"
       }
     },
@@ -81,14 +81,14 @@
       "status": "COMPLETED",
       "metrics": {
         "runs": "14/15",
-        "taskScore": 0.612,
         "submitTime": 420,
+        "taskScore": 0.612,
         "timeScore": 0.65,
         "exploration": 97,
         "consistency": 96,
         "collisions": 15,
-        "communication": 37,
-        "modelSize": 12
+        "communication": 0.37,
+        "communicationBytes": 12000000
       }
     },
     {
@@ -117,15 +117,15 @@
       "status": "COMPLETED",
       "metrics": {
         "runs": "14/15",
-        "taskScore": 0.464,
         "submitTime": 431,
+        "taskScore": 0.464,
         "timeScore": 0.28,
         "exploration": 97,
         "consistency": 94,
         "collisions": 12,
-        "communication": 48,
-        "modelSize": 1.1,
-        "reproduction": "재현됨"
+        "communication": 0.48,
+        "communicationBytes": 1100000,
+        "reproduction": "재현 확인"
       }
     },
     {
@@ -139,14 +139,14 @@
       "status": "COMPLETED",
       "metrics": {
         "runs": "13/15",
-        "taskScore": 0.401,
         "submitTime": 455,
+        "taskScore": 0.401,
         "timeScore": 0.24,
         "exploration": 96,
         "consistency": 94,
         "collisions": 6,
-        "communication": 51,
-        "modelSize": 0.88,
+        "communication": 0.51,
+        "communicationBytes": 880000,
         "reproduction": "확인 중"
       }
     },
@@ -161,14 +161,14 @@
       "status": "COMPLETED",
       "metrics": {
         "runs": "10/15",
-        "taskScore": 0.269,
         "submitTime": 512,
+        "taskScore": 0.269,
         "timeScore": 0.15,
         "exploration": 95,
         "consistency": 91,
         "collisions": 21,
-        "communication": 29,
-        "modelSize": 3.2,
+        "communication": 0.29,
+        "communicationBytes": 3200000,
         "reproduction": "확인 못 함"
       }
     },
@@ -183,13 +183,13 @@
       "status": "COMPLETED",
       "metrics": {
         "found": "15/15",
-        "taskScore": 0.835,
         "foundTime": 74,
+        "taskScore": 0.835,
         "timeScore": 0.9,
         "collisions": 6,
-        "communication": 31,
-        "modelSize": 0.21,
-        "reproduction": "재현됨"
+        "communication": 0.31,
+        "communicationBytes": 210000,
+        "reproduction": "재현 확인"
       }
     },
     {
@@ -203,12 +203,12 @@
       "status": "COMPLETED",
       "metrics": {
         "found": "12/15",
-        "taskScore": 0.563,
         "foundTime": 120,
+        "taskScore": 0.563,
         "timeScore": 0.64,
         "collisions": 11,
-        "communication": 12,
-        "modelSize": 1.4,
+        "communication": 0.12,
+        "communicationBytes": 1400000,
         "reproduction": "재현 안 됨"
       }
     },
@@ -223,35 +223,36 @@
       "status": "COMPLETED",
       "metrics": {
         "runs": "15/15",
-        "taskScore": 0.81,
         "submitTime": 280,
+        "taskScore": 0.81,
         "timeScore": 0.77,
         "exploration": 99,
         "consistency": 95,
         "collisions": 3,
-        "communication": 58,
-        "modelSize": 2.9
+        "communication": 0.58,
+        "communicationBytes": 2900000
       }
     },
     {
-      "submissionId": "team-003-scenario-02-task-03-1",
+      "submissionId": "team-003-scenario-01-task-01-1",
       "teamId": "team-003",
-      "scenarioId": "scenario-02",
-      "taskId": "task-03",
+      "scenarioId": "scenario-01",
+      "taskId": "task-01",
       "submittedAt": "2026-11-30T14:20:12+09:00",
       "gradedAt": "2026-11-30T14:21:12+09:00",
       "score": 0.942,
       "status": "COMPLETED",
       "metrics": {
         "runs": "14/15",
-        "taskScore": 0.712,
         "submitTime": 340,
+        "taskScore": 0.712,
         "timeScore": 0.72,
         "exploration": 98,
         "consistency": 91,
         "collisions": 8,
-        "communication": 47,
-        "modelSize": 6.4
+        "communication": 0.47,
+        "communicationBytes": 6400000,
+        "reproduction": "확인 중"
       }
     },
     {
@@ -283,6 +284,108 @@
         "entries": 9,
         "last": "2d"
       }
+    },
+    {
+      "submissionId": "team-007-scenario-02-task-05-1",
+      "teamId": "team-007",
+      "scenarioId": "scenario-02",
+      "taskId": "task-05",
+      "gradedAt": "2026-12-01T16:21:12+09:00",
+      "score": 0.709,
+      "status": "COMPLETED",
+      "metrics": {
+        "found": "12/12",
+        "taskScore": 0.702,
+        "collisions": 0,
+        "communicationBytes": 343296,
+        "reproduction": "재현 확인",
+        "fireRecognitionScore": 0.859
+      }
+    },
+    {
+      "submissionId": "team-008-scenario-02-task-05-1",
+      "teamId": "team-008",
+      "scenarioId": "scenario-02",
+      "taskId": "task-05",
+      "gradedAt": "2026-12-01T16:31:12+09:00",
+      "score": 0.558,
+      "status": "COMPLETED",
+      "metrics": {
+        "found": "11/12",
+        "taskScore": 0.557,
+        "collisions": 0,
+        "communicationBytes": 343296,
+        "reproduction": "학습 완료 성능 미재현",
+        "fireRecognitionScore": 0.833
+      }
+    },
+    {
+      "submissionId": "team-007-scenario-03-task-06-1",
+      "teamId": "team-007",
+      "scenarioId": "scenario-03",
+      "taskId": "task-06",
+      "gradedAt": "2026-12-01T16:39:12+09:00",
+      "score": 1.015,
+      "status": "COMPLETED",
+      "metrics": {
+        "runs": "14/15",
+        "taskScore": 0.737,
+        "exploration": 99.9,
+        "collisions": 4,
+        "communicationBytes": 30547968,
+        "reproduction": "재현 확인"
+      }
+    },
+    {
+      "submissionId": "team-008-scenario-03-task-06-1",
+      "teamId": "team-008",
+      "scenarioId": "scenario-03",
+      "taskId": "task-06",
+      "gradedAt": "2026-12-01T16:39:52+09:00",
+      "score": 0.978,
+      "status": "COMPLETED",
+      "metrics": {
+        "runs": "14/15",
+        "taskScore": 0.697,
+        "exploration": 99.82,
+        "collisions": 2,
+        "communicationBytes": 11689088,
+        "reproduction": "학습 완료 성능 미재현"
+      }
+    },
+    {
+      "submissionId": "team-007-scenario-03-task-07-1",
+      "teamId": "team-007",
+      "scenarioId": "scenario-03",
+      "taskId": "task-07",
+      "gradedAt": "2026-12-01T16:42:12+09:00",
+      "score": 0.602,
+      "status": "COMPLETED",
+      "metrics": {
+        "runs": "6/6",
+        "taskScore": 0.587,
+        "collisions": 0,
+        "communicationBytes": 12562,
+        "reproduction": "미실시",
+        "endTime": 743.4
+      }
+    },
+    {
+      "submissionId": "team-008-scenario-03-task-07-1",
+      "teamId": "team-008",
+      "scenarioId": "scenario-03",
+      "taskId": "task-07",
+      "gradedAt": "2026-12-01T16:43:12+09:00",
+      "score": 0.582,
+      "status": "COMPLETED",
+      "metrics": {
+        "runs": "6/6",
+        "taskScore": 0.551,
+        "collisions": 1,
+        "communicationBytes": 9351,
+        "reproduction": "미실시",
+        "endTime": 774.1
+      }
     }
   ],
   "attempts": [
@@ -298,9 +401,13 @@
       "consistencyRate": 95,
       "contacts": 1,
       "taskScore": 0.445,
-      "communicationSavings": 55,
+      "communicationSavings": 0.55,
       "finalScore": 1.065,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 45370056,
+        "realTimeRatio": 0.329
+      }
     },
     {
       "attemptId": "team-007-scenario-01-task-01-r02",
@@ -314,9 +421,13 @@
       "consistencyRate": 94,
       "contacts": 0,
       "taskScore": 0.506,
-      "communicationSavings": 53,
+      "communicationSavings": 0.53,
       "finalScore": 1.208,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 45370056,
+        "realTimeRatio": 0.329
+      }
     },
     {
       "attemptId": "team-007-scenario-01-task-02-r01",
@@ -325,14 +436,18 @@
       "taskId": "task-02",
       "round": 1,
       "completed": false,
-      "submitTimeSeconds": 0,
-      "explorationRate": 91,
-      "consistencyRate": 93,
+      "submitTimeSeconds": 97.4,
+      "explorationRate": null,
+      "consistencyRate": null,
       "contacts": 2,
-      "taskScore": 0,
-      "communicationSavings": 50,
+      "taskScore": 0.7024,
+      "communicationSavings": 0,
       "finalScore": 0,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 5933517,
+        "realTimeRatio": 0.88
+      }
     },
     {
       "attemptId": "team-007-scenario-01-task-02-r02",
@@ -341,14 +456,18 @@
       "taskId": "task-02",
       "round": 2,
       "completed": true,
-      "submitTimeSeconds": 390,
-      "explorationRate": 98,
-      "consistencyRate": 95,
+      "submitTimeSeconds": 178.6,
+      "explorationRate": null,
+      "consistencyRate": null,
       "contacts": 2,
       "taskScore": 0.373,
-      "communicationSavings": 56,
-      "finalScore": 0.892,
-      "measurementStatus": "다시 잼"
+      "communicationSavings": 0.56,
+      "finalScore": 0.7024,
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 8554373,
+        "realTimeRatio": 0.874
+      }
     },
     {
       "attemptId": "team-008-scenario-01-task-01-r01",
@@ -362,9 +481,13 @@
       "consistencyRate": 95,
       "contacts": 1,
       "taskScore": 0.445,
-      "communicationSavings": 55,
+      "communicationSavings": 0.55,
       "finalScore": 1.065,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 5933517,
+        "realTimeRatio": 0.88
+      }
     },
     {
       "attemptId": "team-008-scenario-01-task-01-r02",
@@ -378,9 +501,13 @@
       "consistencyRate": 94,
       "contacts": 0,
       "taskScore": 0.506,
-      "communicationSavings": 53,
+      "communicationSavings": 0.53,
       "finalScore": 1.208,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 8554373,
+        "realTimeRatio": 0.874
+      }
     },
     {
       "attemptId": "team-008-scenario-01-task-02-r01",
@@ -389,14 +516,18 @@
       "taskId": "task-02",
       "round": 1,
       "completed": false,
-      "submitTimeSeconds": 0,
-      "explorationRate": 91,
-      "consistencyRate": 93,
+      "submitTimeSeconds": 97.4,
+      "explorationRate": null,
+      "consistencyRate": null,
       "contacts": 2,
-      "taskScore": 0,
-      "communicationSavings": 50,
-      "finalScore": 0,
-      "measurementStatus": "정상"
+      "taskScore": 0.8377,
+      "communicationSavings": 0.022000000000000002,
+      "finalScore": 0.8395,
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 5933517,
+        "realTimeRatio": 0.88
+      }
     },
     {
       "attemptId": "team-008-scenario-01-task-02-r02",
@@ -405,14 +536,18 @@
       "taskId": "task-02",
       "round": 2,
       "completed": true,
-      "submitTimeSeconds": 390,
-      "explorationRate": 98,
-      "consistencyRate": 95,
+      "submitTimeSeconds": 178.6,
+      "explorationRate": null,
+      "consistencyRate": null,
       "contacts": 2,
       "taskScore": 0.373,
-      "communicationSavings": 56,
+      "communicationSavings": 0.56,
       "finalScore": 0.892,
-      "measurementStatus": "다시 잼"
+      "measurementStatus": "다시 잼",
+      "metrics": {
+        "communicationBytes": 8554373,
+        "realTimeRatio": 0.874
+      }
     },
     {
       "attemptId": "team-001-scenario-02-task-03-r01",
@@ -426,9 +561,13 @@
       "consistencyRate": 95,
       "contacts": 1,
       "taskScore": 0.445,
-      "communicationSavings": 55,
+      "communicationSavings": 0.55,
       "finalScore": 1.065,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 45370056,
+        "realTimeRatio": 0.329
+      }
     },
     {
       "attemptId": "team-001-scenario-02-task-03-r02",
@@ -442,9 +581,13 @@
       "consistencyRate": 94,
       "contacts": 0,
       "taskScore": 0.506,
-      "communicationSavings": 53,
+      "communicationSavings": 0.53,
       "finalScore": 1.208,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 668044,
+        "realTimeRatio": 0.329
+      }
     },
     {
       "attemptId": "team-001-scenario-02-task-03-r03",
@@ -458,9 +601,13 @@
       "consistencyRate": 93,
       "contacts": 2,
       "taskScore": 0,
-      "communicationSavings": 50,
+      "communicationSavings": 0.5,
       "finalScore": 0,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 36324113,
+        "realTimeRatio": 0.902
+      }
     },
     {
       "attemptId": "team-001-scenario-02-task-03-r04",
@@ -474,9 +621,13 @@
       "consistencyRate": 95,
       "contacts": 2,
       "taskScore": 0.373,
-      "communicationSavings": 56,
+      "communicationSavings": 0.56,
       "finalScore": 0.892,
-      "measurementStatus": "다시 잼"
+      "measurementStatus": "다시 잼",
+      "metrics": {
+        "communicationBytes": 12608,
+        "realTimeRatio": 0.5992
+      }
     },
     {
       "attemptId": "team-004-scenario-02-task-03-r01",
@@ -490,9 +641,13 @@
       "consistencyRate": 95,
       "contacts": 1,
       "taskScore": 0.445,
-      "communicationSavings": 55,
+      "communicationSavings": 0.55,
       "finalScore": 1.065,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 45370056,
+        "realTimeRatio": 0.329
+      }
     },
     {
       "attemptId": "team-004-scenario-02-task-03-r02",
@@ -506,9 +661,13 @@
       "consistencyRate": 94,
       "contacts": 0,
       "taskScore": 0.506,
-      "communicationSavings": 53,
+      "communicationSavings": 0.53,
       "finalScore": 1.208,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 45370056,
+        "realTimeRatio": 0.329
+      }
     },
     {
       "attemptId": "team-004-scenario-02-task-03-r03",
@@ -522,9 +681,13 @@
       "consistencyRate": 93,
       "contacts": 2,
       "taskScore": 0,
-      "communicationSavings": 50,
+      "communicationSavings": 0.5,
       "finalScore": 0,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 5933517,
+        "realTimeRatio": 0.88
+      }
     },
     {
       "attemptId": "team-004-scenario-02-task-03-r04",
@@ -538,73 +701,113 @@
       "consistencyRate": 95,
       "contacts": 2,
       "taskScore": 0.373,
-      "communicationSavings": 56,
+      "communicationSavings": 0.56,
       "finalScore": 0.892,
-      "measurementStatus": "다시 잼"
+      "measurementStatus": "다시 잼",
+      "metrics": {
+        "communicationBytes": 8554373,
+        "realTimeRatio": 0.874
+      }
     },
     {
-      "attemptId": "team-003-scenario-02-task-04-r01",
+      "attemptId": "team-003-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%201/m0.mp4",
       "teamId": "team-003",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
-      "round": 1,
-      "completed": true,
-      "submitTimeSeconds": 402,
-      "explorationRate": 97,
-      "consistencyRate": 95,
-      "contacts": 1,
-      "taskScore": 0.445,
-      "communicationSavings": 55,
-      "finalScore": 1.065,
-      "measurementStatus": "정상"
+      "round": null,
+      "completed": null,
+      "submitTimeSeconds": null,
+      "explorationRate": null,
+      "consistencyRate": null,
+      "contacts": null,
+      "taskScore": null,
+      "communicationSavings": null,
+      "finalScore": null,
+      "measurementStatus": "",
+      "metrics": {
+        "videoScenario": "시나리오 1",
+        "robotView": "m0.mp4",
+        "accuracy": 93,
+        "consistency": 23,
+        "aesthetics": 45,
+        "generationSpeed": "32",
+        "evaluationStatus": "미제공"
+      }
     },
     {
-      "attemptId": "team-003-scenario-02-task-04-r02",
+      "attemptId": "team-003-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%201/m1.mp4",
       "teamId": "team-003",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
-      "round": 2,
-      "completed": true,
-      "submitTimeSeconds": 455,
-      "explorationRate": 96,
-      "consistencyRate": 94,
-      "contacts": 0,
-      "taskScore": 0.506,
-      "communicationSavings": 53,
-      "finalScore": 1.208,
-      "measurementStatus": "정상"
+      "round": null,
+      "completed": null,
+      "submitTimeSeconds": null,
+      "explorationRate": null,
+      "consistencyRate": null,
+      "contacts": null,
+      "taskScore": null,
+      "communicationSavings": null,
+      "finalScore": null,
+      "measurementStatus": "",
+      "metrics": {
+        "videoScenario": "시나리오 1",
+        "robotView": "m1.mp4",
+        "accuracy": 93,
+        "consistency": 23,
+        "aesthetics": 45,
+        "generationSpeed": "32",
+        "evaluationStatus": "미제공"
+      }
     },
     {
-      "attemptId": "team-003-scenario-02-task-04-r03",
+      "attemptId": "team-003-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%201/m2.mp4",
       "teamId": "team-003",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
-      "round": 3,
-      "completed": false,
-      "submitTimeSeconds": 0,
-      "explorationRate": 91,
-      "consistencyRate": 93,
-      "contacts": 2,
-      "taskScore": 0,
-      "communicationSavings": 50,
-      "finalScore": 0,
-      "measurementStatus": "정상"
+      "round": null,
+      "completed": null,
+      "submitTimeSeconds": null,
+      "explorationRate": null,
+      "consistencyRate": null,
+      "contacts": null,
+      "taskScore": null,
+      "communicationSavings": null,
+      "finalScore": null,
+      "measurementStatus": "",
+      "metrics": {
+        "videoScenario": "시나리오 1",
+        "robotView": "m2.mp4",
+        "accuracy": 93,
+        "consistency": 23,
+        "aesthetics": 45,
+        "generationSpeed": "32",
+        "evaluationStatus": "미제공"
+      }
     },
     {
-      "attemptId": "team-003-scenario-02-task-04-r04",
+      "attemptId": "team-003-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%202/m3.mp4",
       "teamId": "team-003",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
-      "round": 4,
-      "completed": true,
-      "submitTimeSeconds": 390,
-      "explorationRate": 98,
-      "consistencyRate": 95,
-      "contacts": 2,
-      "taskScore": 0.373,
-      "communicationSavings": 56,
-      "finalScore": 0.892,
-      "measurementStatus": "다시 잼"
+      "round": null,
+      "completed": null,
+      "submitTimeSeconds": null,
+      "explorationRate": null,
+      "consistencyRate": null,
+      "contacts": null,
+      "taskScore": null,
+      "communicationSavings": null,
+      "finalScore": null,
+      "measurementStatus": "",
+      "metrics": {
+        "videoScenario": "시나리오 2",
+        "robotView": "m3.mp4",
+        "accuracy": 93,
+        "consistency": 23,
+        "aesthetics": 45,
+        "generationSpeed": "32",
+        "evaluationStatus": "미제공"
+      }
     },
     {
       "attemptId": "team-002-scenario-02-task-03-r01",
@@ -618,9 +821,13 @@
       "consistencyRate": 95,
       "contacts": 1,
       "taskScore": 0.445,
-      "communicationSavings": 55,
+      "communicationSavings": 0.55,
       "finalScore": 1.065,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 45370056,
+        "realTimeRatio": 0.329
+      }
     },
     {
       "attemptId": "team-002-scenario-02-task-03-r02",
@@ -634,41 +841,107 @@
       "consistencyRate": 94,
       "contacts": 0,
       "taskScore": 0.506,
-      "communicationSavings": 53,
+      "communicationSavings": 0.53,
       "finalScore": 1.208,
-      "measurementStatus": "정상"
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 45370056,
+        "realTimeRatio": 0.329
+      }
     },
     {
-      "attemptId": "team-002-scenario-02-task-04-r01",
+      "attemptId": "team-002-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%201/m2.mp4",
       "teamId": "team-002",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
+      "round": null,
+      "completed": null,
+      "submitTimeSeconds": null,
+      "explorationRate": null,
+      "consistencyRate": null,
+      "contacts": null,
+      "taskScore": null,
+      "communicationSavings": null,
+      "finalScore": null,
+      "measurementStatus": "",
+      "metrics": {
+        "videoScenario": "시나리오 1",
+        "robotView": "m2.mp4",
+        "accuracy": 93,
+        "consistency": 23,
+        "aesthetics": 45,
+        "generationSpeed": "32",
+        "evaluationStatus": "미제공"
+      }
+    },
+    {
+      "attemptId": "team-007-scenario-02-task-05-r01",
+      "teamId": "team-007",
+      "scenarioId": "scenario-02",
+      "taskId": "task-05",
       "round": 1,
-      "completed": false,
-      "submitTimeSeconds": 0,
-      "explorationRate": 91,
-      "consistencyRate": 93,
-      "contacts": 2,
-      "taskScore": 0,
-      "communicationSavings": 50,
-      "finalScore": 0,
-      "measurementStatus": "정상"
+      "completed": null,
+      "submitTimeSeconds": null,
+      "explorationRate": null,
+      "consistencyRate": null,
+      "contacts": 0,
+      "taskScore": 0.8377,
+      "communicationSavings": 0.0022,
+      "finalScore": 0.8359,
+      "measurementStatus": "보류 : 접촉 기록이 끊김",
+      "metrics": {
+        "communicationBytes": 668044,
+        "realTimeRatio": 0.329,
+        "found": "2/2",
+        "fireRecognitionScore": 0.856,
+        "reportScore": 0.623,
+        "endTime": 255.9
+      }
     },
     {
-      "attemptId": "team-002-scenario-02-task-04-r02",
-      "teamId": "team-002",
-      "scenarioId": "scenario-02",
-      "taskId": "task-04",
+      "attemptId": "team-007-scenario-03-task-06-r02",
+      "teamId": "team-007",
+      "scenarioId": "scenario-03",
+      "taskId": "task-06",
       "round": 2,
       "completed": true,
-      "submitTimeSeconds": 390,
-      "explorationRate": 98,
-      "consistencyRate": 95,
-      "contacts": 2,
-      "taskScore": 0.373,
-      "communicationSavings": 56,
-      "finalScore": 0.892,
-      "measurementStatus": "다시 잼"
+      "submitTimeSeconds": 0.4,
+      "explorationRate": 99.98,
+      "consistencyRate": 96.42,
+      "contacts": 0,
+      "taskScore": 0.8377,
+      "communicationSavings": 0.0022,
+      "finalScore": 0.8359,
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 36324113,
+        "realTimeRatio": 0.902
+      }
+    },
+    {
+      "attemptId": "team-007-scenario-03-task-07-r01-a1",
+      "teamId": "team-007",
+      "scenarioId": "scenario-03",
+      "taskId": "task-07",
+      "round": 1,
+      "completed": null,
+      "submitTimeSeconds": null,
+      "explorationRate": null,
+      "consistencyRate": null,
+      "contacts": 0,
+      "taskScore": 0.5845,
+      "communicationSavings": 0.00253,
+      "finalScore": 0.5992,
+      "measurementStatus": "정상",
+      "metrics": {
+        "communicationBytes": 12608,
+        "realTimeRatio": 0.5992,
+        "trial": "a1",
+        "endTime": 748,
+        "orderList": "목록1",
+        "finishReason": "모두 포장",
+        "minimumCommunicationBytes": 6068
+      }
     }
   ]
 }
