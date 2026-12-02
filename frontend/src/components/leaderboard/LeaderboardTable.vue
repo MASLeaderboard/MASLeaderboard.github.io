@@ -10,6 +10,7 @@ watch(() => props.config, () => { sortKey.value = 'score'; descending.value = tr
 function raw(row: RankedResult, key: string): MetricValue {
   if (key === 'score') return row.score
   if (key === 'team') return row.teamName
+  if (key === 'formula') return row.metrics.formula ?? row.rank
   return row.metrics[key] ?? null
 }
 const sortedRows = computed(() => [...props.rows].sort((a, b) => {

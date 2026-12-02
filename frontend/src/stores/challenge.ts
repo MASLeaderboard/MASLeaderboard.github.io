@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import type { 
   AttemptResult, LeaderboardColumn, LeaderboardResult, 
-  MetricValue, RankedResult, StaticScenario, TaskLeaderboard, 
+  MetricValue, RankedResult, ResultsSnapshot, StaticScenario, TaskLeaderboard,
   Team, TeamAttempts 
 } from '../types/challenge'
 
@@ -41,12 +41,30 @@ export const useChallengeStore = defineStore('challenge', () => {
   const loading = ref(false)
   const error = ref('')
   const warnings = ref<string[]>([])
+  const workbookPreview = ref<{ fileName: string; snapshot: ResultsSnapshot } | null>(null)
 
-  async function readJson(path: string) {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/${path}?v=${Date.now()}`, { cache: 'no-cache' })
+  async function readJson(path: string, optional = false) {
+    const response = await fetch(`${import.meta.env.BASE_URL}data/${path}?v=${Date.now()}`, {
+      cache: 'no-cache',
+      headers: { Accept: 'application/json' },
+    })
+    if (optional && response.status === 404) return undefined
     if (!response.ok) 
       throw new Error(`${path} 요청 실패 (${response.status})`)
     return response.json() as Promise<unknown>
+  }
+
+  async function readPublishedResults() {
+    const snapshot = await readJson('results.json', true)
+    if (snapshot === undefined) {
+      return Promise.all([readJson('teams.json'), readJson('leaderboard.json'), readJson('attempts.json')])
+    }
+    if (!isObject(snapshot) || snapshot.schemaVersion !== 1 || !isText(snapshot.updatedAt)
+      || !isDate(snapshot.updatedAt) || !Array.isArray(snapshot.teams)
+      || !Array.isArray(snapshot.leaderboard) || !Array.isArray(snapshot.attempts)) {
+      throw new Error('results.json 구조가 올바르지 않습니다.')
+    }
+    return [{ teams: snapshot.teams }, { results: snapshot.leaderboard, updatedAt: snapshot.updatedAt }, { attempts: snapshot.attempts }]
   }
 
   async function load() {
@@ -54,8 +72,8 @@ export const useChallengeStore = defineStore('challenge', () => {
     error.value = ''
     warnings.value = []
     try {
-      const [teamData, taskData, boardData, attemptData] = await Promise.all([
-        readJson('teams.json'), readJson('tasks.json'), readJson('leaderboard.json'), readJson('attempts.json'),
+      const [taskData, [teamData, boardData, attemptData]] = await Promise.all([
+        readJson('tasks.json'), readPublishedResults(),
       ])
       if (!isObject(teamData) || !Array.isArray(teamData.teams)) 
         throw new Error('teams.json 구조가 올바르지 않습니다.')
@@ -110,6 +128,8 @@ export const useChallengeStore = defineStore('challenge', () => {
         const valid = isObject(item) && isText(item.attemptId) && isText(item.teamId) &&
           isText(item.scenarioId) && isText(item.taskId) && Number.isInteger(item.round) && Number(item.round) > 0 &&
           typeof item.completed === 'boolean' && isDate(item.submittedAt) && nullableNumber(item.explorationRate) &&
+          (item.submitTimeSeconds === undefined || item.submitTimeSeconds === null ||
+            (typeof item.submitTimeSeconds === 'number' && Number.isFinite(item.submitTimeSeconds) && item.submitTimeSeconds >= 0)) &&
           nullableNumber(item.consistencyRate) && nullableNumber(item.contacts) && nullableNumber(item.taskScore) &&
           nullableNumber(item.communicationSavings) && nullableNumber(item.finalScore) && isText(item.measurementStatus) &&
           teamIds.has(item.teamId) && taskRefs.has(`${item.scenarioId}/${item.taskId}`)
@@ -133,9 +153,11 @@ export const useChallengeStore = defineStore('challenge', () => {
   const taskById = (id: string) => 
     scenarios.value.flatMap((scenario) => scenario.tasks).find((task) => task.id === id)
 
-  function ranked(scenarioId: string, taskId: string): RankedResult[] {
+  function ranked(scenarioId: string, taskId: string, snapshot?: ResultsSnapshot): RankedResult[] {
+    const displayName = (id: string) => snapshot?.teams.find(team => team.teamId === id)?.teamName ?? teamName(id)
     const best = new Map<string, LeaderboardResult>()
-    results.value.filter((result) => 
+    const source = snapshot?.leaderboard ?? results.value
+    source.filter((result) =>
       result.status === 'COMPLETED' && result.scenarioId === scenarioId && result.taskId === taskId)
       .forEach((result) => { 
         if (!best.has(result.teamId) || result.score > best.get(result.teamId)!.score) 
@@ -144,20 +166,21 @@ export const useChallengeStore = defineStore('challenge', () => {
 
     let previousScore: number | undefined
     let rank = 0
-    return [...best.values()].sort((a, b) => b.score - a.score || teamName(a.teamId).localeCompare(teamName(b.teamId), 'ko'))
+    return [...best.values()].sort((a, b) => b.score - a.score || displayName(a.teamId).localeCompare(displayName(b.teamId), 'ko'))
       .map((result, index) => {
         if (result.score !== previousScore) rank = index + 1
         previousScore = result.score
-        return { ...result, rank, teamName: teamName(result.teamId) }
+        return { ...result, rank, teamName: displayName(result.teamId) }
       })
   }
-  function attemptsByTask(scenarioId: string, taskId: string): TeamAttempts[] {
+  function attemptsByTask(scenarioId: string, taskId: string, snapshot?: ResultsSnapshot): TeamAttempts[] {
     const grouped = new Map<string, AttemptResult[]>()
-    attempts.value.filter((attempt) => attempt.scenarioId === scenarioId && attempt.taskId === taskId)
+    const source = snapshot?.attempts ?? attempts.value
+    source.filter((attempt) => attempt.scenarioId === scenarioId && attempt.taskId === taskId)
       .forEach((attempt) => grouped.set(attempt.teamId, [...(grouped.get(attempt.teamId) ?? []), attempt]))
     return [...grouped.entries()].map(([teamId, teamAttempts]) => ({
       teamId,
-      teamName: teamName(teamId),
+      teamName: snapshot?.teams.find(team => team.teamId === teamId)?.teamName ?? teamName(teamId),
       attempts: teamAttempts.sort((a, b) => a.round - b.round),
     })).sort((a, b) => a.teamName.localeCompare(b.teamName, 'ko'))
   }
@@ -166,7 +189,7 @@ export const useChallengeStore = defineStore('challenge', () => {
   )
   return { 
     teams, scenarios, results, attempts, updatedAt, 
-    loading, error, warnings, 
+    loading, error, warnings, workbookPreview,
     load, ranked, attemptsByTask, scenarioById, taskById, 
     completedCount 
   }
