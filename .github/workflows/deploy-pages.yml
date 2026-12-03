@@ -4,22 +4,37 @@ on:
     branches: [main]
     paths: ["frontend/**", ".github/workflows/deploy-pages.yml"]
   workflow_dispatch:
+  release:
+    types: [published]
 permissions:
   contents: read
 concurrency:
-  group: pages
+  # Unrelated material releases must not cancel a running results deployment.
+  group: ${{ github.event_name == 'release' && (github.event.release.prerelease || !startsWith(github.event.release.tag_name, 'results')) && format('ignored-release-{0}', github.run_id) || 'pages' }}
   cancel-in-progress: true
 jobs:
   build:
+    if: github.event_name != 'release' || (startsWith(github.event.release.tag_name, 'results') && !github.event.release.prerelease)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Release tags may point to old code. Always deploy the current main branch.
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - uses: actions/configure-pages@v5
+      - name: Test results publication
+        run: npm run test:release-results
+        working-directory: frontend
+      - name: Download and validate latest published results
+        run: node scripts/prepare-release-results.mjs
+        working-directory: frontend
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm ci
         working-directory: frontend
       - run: npm run typecheck
