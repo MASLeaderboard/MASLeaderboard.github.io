@@ -5,50 +5,64 @@ on:
     paths: ["frontend/**", ".github/workflows/deploy-pages.yml"]
   workflow_dispatch:
   release:
-    types: [published]
+    types: [published, edited]
+  schedule:
+    - cron: "3-58/5 * * * *"
 permissions:
   contents: read
 concurrency:
   # Unrelated material releases must not cancel a running results deployment.
-  group: ${{ github.event_name == 'release' && (github.event.release.prerelease || !startsWith(github.event.release.tag_name, 'results')) && format('ignored-release-{0}', github.run_id) || 'pages' }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'release' && (github.event.release.prerelease || github.event.release.tag_name != 'results') && format('ignored-release-{0}', github.run_id) || 'pages' }}
+  cancel-in-progress: false
 jobs:
   build:
-    if: github.event_name != 'release' || (startsWith(github.event.release.tag_name, 'results') && !github.event.release.prerelease)
+    if: github.event_name != 'release' || (github.event.release.tag_name == 'results' && !github.event.release.prerelease)
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.results.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
         with:
           # Release tags may point to old code. Always deploy the current main branch.
           ref: main
+      - name: Record source revision
+        run: echo "SOURCE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - uses: actions/configure-pages@v5
+        id: pages
       - name: Test results publication
         run: npm run test:release-results
         working-directory: frontend
-      - name: Download and validate latest published results
+      - name: Download and validate results release
+        id: results
         run: node scripts/prepare-release-results.mjs
         working-directory: frontend
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          DEPLOYED_SITE_URL: ${{ steps.pages.outputs.base_url }}
       - run: npm ci
+        if: steps.results.outputs.changed == 'true'
         working-directory: frontend
       - run: npm run typecheck
+        if: steps.results.outputs.changed == 'true'
         working-directory: frontend
       - run: npm run build
+        if: steps.results.outputs.changed == 'true'
         working-directory: frontend
         env:
           VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH }}
           VITE_GITHUB_RELEASE_REPOSITORY: ${{ vars.VITE_GITHUB_RELEASE_REPOSITORY }}
           VITE_GITHUB_RELEASE_TAG: ${{ vars.VITE_GITHUB_RELEASE_TAG }}
       - uses: actions/upload-pages-artifact@v3
+        if: steps.results.outputs.changed == 'true'
         with:
           path: frontend/dist
   deploy:
+    if: needs.build.outputs.changed == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { validateResults } from './validate-results.mjs'
-import { prepareResults, selectResultsRelease } from './prepare-release-results.mjs'
+import { prepareResults } from './prepare-release-results.mjs'
 
 const tasks = { scenarios: [{ id: 's1', tasks: [{ id: 'task-01' }, { id: 'task-04' }] }] }
 const snapshot = () => ({
@@ -42,28 +42,16 @@ const snapshot = () => ({
 })
 const release = (id, published, extra = {}) => ({
   id,
-  tag_name: `results${id}`,
+  tag_name: 'results',
   published_at: published,
   draft: false,
   prerelease: false,
   ...extra,
 })
-const listing = '/releases?per_page=100&page=1'
+const listing = '/releases/tags/results'
 const assets = '/releases/2/assets?per_page=100&page=1'
 const published = release(2, '2026-12-03T00:00:00Z')
 
-test('selects by publication time, excluding unrelated, draft and prerelease releases', () => {
-  assert.equal(
-    selectResultsRelease([
-      release(10, '2026-12-01'),
-      published,
-      release(3, '2026-12-04', { draft: true }),
-      release(4, '2026-12-04', { prerelease: true }),
-      release(5, '2026-12-04', { tag_name: 'materials-v1' }),
-    ]),
-    published,
-  )
-})
 test('accepts schema 1, schema 2, and video evaluations', () => {
   validateResults(snapshot(), tasks)
   validateResults({ ...snapshot(), schemaVersion: 1 }, tasks)
@@ -99,7 +87,7 @@ test('rejects invalid structure, dates, references, duplicate IDs and metric typ
       ),
   )
 })
-async function fixture(t, responses, existing) {
+async function fixture(t, responses, existing, options = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'leaderboard-results'))
   t.after(() => rm(directory, { recursive: true, force: true }))
   await mkdir(join(directory, 'public/data'), { recursive: true })
@@ -108,7 +96,11 @@ async function fixture(t, responses, existing) {
   if (existing) await writeFile(destination, JSON.stringify(existing))
   const calls = []
   const fetchImpl = async (url, options) => {
-    const key = url.replace('https://api.github.com/repos/owner/repo', '')
+    const key = url.startsWith('https://site.example/')
+      ? url.includes('/data/deployment.json')
+        ? 'deployment'
+        : 'deployed'
+      : url.replace('https://api.github.com/repos/owner/repo', '')
     calls.push({ key, options })
     assert.ok(Object.hasOwn(responses, key), `Unexpected request: ${key}`)
     return typeof responses[key] === 'number'
@@ -124,6 +116,10 @@ async function fixture(t, responses, existing) {
         token: 'test',
         fetchImpl,
         summaryPath: null,
+        outputPath: null,
+        eventName: 'push',
+        sourceCommit: undefined,
+        ...options,
       }),
     read: async () => JSON.parse(await readFile(destination, 'utf8')),
   }
@@ -133,7 +129,7 @@ test('code deploy replaces stale repository results with latest release data', a
   const f = await fixture(
     t,
     {
-      [listing]: [published],
+      [listing]: published,
       [assets]: [{ id: 42, name: 'results.json', state: 'uploaded' }],
       '/releases/assets/42': fresh,
     },
@@ -143,34 +139,32 @@ test('code deploy replaces stale repository results with latest release data', a
   assert.deepEqual(await f.read(), fresh)
   assert.equal(f.calls[2].options.headers.Accept, 'application/octet-stream')
 })
-test('paginates past 100 unrelated releases', async (t) => {
+test('paginates attachments of the fixed results release', async (t) => {
   const f = await fixture(t, {
-    [listing]: Array.from({ length: 100 }, (_, i) =>
-      release(i, '2026-12-01', { tag_name: `materials-${i}` }),
-    ),
-    '/releases?per_page=100&page=2': [published],
-    [assets]: [{ id: 42, name: 'results.json', state: 'uploaded' }],
+    [listing]: published,
+    [assets]: Array.from({ length: 100 }, (_, id) => ({
+      id,
+      name: `file-${id}`,
+      state: 'uploaded',
+    })),
+    '/releases/2/assets?per_page=100&page=2': [{ id: 42, name: 'results.json', state: 'uploaded' }],
     '/releases/assets/42': snapshot(),
   })
   await f.run()
   assert.equal(f.calls.length, 4)
 })
-test('missing latest attachment fails without overwriting or falling back', async (t) => {
+test('precreated release without attachment deploys empty instead of repository data', async (t) => {
   const old = snapshot()
-  const f = await fixture(
-    t,
-    { [listing]: [published, release(1, '2026-12-01')], [assets]: [] },
-    old,
-  )
-  await assert.rejects(f.run(), /첨부 파일이 없습니다/)
-  assert.deepEqual(await f.read(), old)
+  const f = await fixture(t, { [listing]: published, [assets]: [] }, old)
+  await f.run()
+  assert.deepEqual((await f.read()).teams, [])
 })
 test('invalid downloaded data fails before overwriting input', async (t) => {
   const old = snapshot()
   const f = await fixture(
     t,
     {
-      [listing]: [published],
+      [listing]: published,
       [assets]: [{ id: 42, name: 'results.json', state: 'uploaded' }],
       '/releases/assets/42': { ...snapshot(), teams: [] },
     },
@@ -183,11 +177,126 @@ test('API errors stop deployment', async (t) => {
   const f = await fixture(t, { [listing]: 403 }, snapshot())
   await assert.rejects(f.run(), /GitHub API 403/)
 })
-test('bootstraps from repository data or empty data only before the first release', async (t) => {
-  const local = await fixture(t, { [listing]: [] }, snapshot())
+test('missing results release always bootstraps empty and ignores repository results', async (t) => {
+  const local = await fixture(t, { [listing]: 404 }, snapshot())
   await local.run()
-  assert.deepEqual(await local.read(), snapshot())
-  const empty = await fixture(t, { [listing]: [] })
+  assert.deepEqual((await local.read()).teams, [])
+  const empty = await fixture(t, { [listing]: 404 })
   await empty.run()
   assert.deepEqual((await empty.read()).teams, [])
+})
+
+test('scheduled poll skips unchanged results and never sends token to Pages', async (t) => {
+  const f = await fixture(
+    t,
+    {
+      [listing]: published,
+      [assets]: [{ id: 42, name: 'results.json', state: 'uploaded' }],
+      '/releases/assets/42': snapshot(),
+      deployed: snapshot(),
+    },
+    undefined,
+    { eventName: 'schedule', deployedUrl: 'https://site.example/project/' },
+  )
+  assert.equal((await f.run()).changed, false)
+  const call = f.calls.find((call) => call.key === 'deployed')
+  assert.equal(call.options.headers, undefined)
+})
+test('scheduled poll deploys replaced attachment', async (t) => {
+  const changed = snapshot()
+  changed.leaderboard[0].score = 2
+  const f = await fixture(
+    t,
+    {
+      [listing]: published,
+      [assets]: [{ id: 43, name: 'results.json', state: 'uploaded' }],
+      '/releases/assets/43': changed,
+      deployed: snapshot(),
+    },
+    undefined,
+    { eventName: 'schedule', deployedUrl: 'https://site.example/project' },
+  )
+  assert.equal((await f.run()).changed, true)
+  assert.deepEqual(await f.read(), changed)
+})
+test('delete/upload gap keeps previously published results and skips scheduled deploy', async (t) => {
+  const f = await fixture(
+    t,
+    { [listing]: published, [assets]: [], deployed: snapshot() },
+    undefined,
+    { eventName: 'schedule', deployedUrl: 'https://site.example' },
+  )
+  assert.equal((await f.run()).changed, false)
+  assert.deepEqual(await f.read(), snapshot())
+})
+test('first Pages 404 and empty precreated release can bootstrap automatically', async (t) => {
+  const f = await fixture(t, { [listing]: published, [assets]: [], deployed: 404 }, undefined, {
+    eventName: 'schedule',
+    deployedUrl: 'https://site.example',
+  })
+  assert.equal((await f.run()).changed, true)
+  assert.deepEqual((await f.read()).teams, [])
+})
+test('Pages network errors cannot erase previously published results', async (t) => {
+  const f = await fixture(t, { [listing]: published, [assets]: [], deployed: 503 }, snapshot(), {
+    eventName: 'schedule',
+    deployedUrl: 'https://site.example',
+  })
+  await assert.rejects(f.run(), /공개 결과 요청 실패/)
+  assert.deepEqual(await f.read(), snapshot())
+})
+test('code redeploy builds even when release content has not changed', async (t) => {
+  const f = await fixture(t, {
+    [listing]: published,
+    [assets]: [{ id: 42, name: 'results.json', state: 'uploaded' }],
+    '/releases/assets/42': snapshot(),
+  })
+  assert.equal((await f.run()).changed, true)
+})
+
+test('scheduled poll also detects changed source code', async (t) => {
+  const responses = {
+    [listing]: published,
+    [assets]: [{ id: 42, name: 'results.json', state: 'uploaded' }],
+    '/releases/assets/42': snapshot(),
+    deployed: snapshot(),
+    deployment: { sourceCommit: 'old' },
+  }
+  const f = await fixture(t, responses, undefined, {
+    eventName: 'schedule',
+    deployedUrl: 'https://site.example',
+    sourceCommit: 'new',
+  })
+  assert.equal((await f.run()).changed, true)
+  const unchanged = await fixture(
+    t,
+    { ...responses, deployment: { sourceCommit: 'new' } },
+    undefined,
+    { eventName: 'schedule', deployedUrl: 'https://site.example', sourceCommit: 'new' },
+  )
+  assert.equal((await unchanged.run()).changed, false)
+})
+
+test('draft release and unfinished asset bootstrap empty instead of publishing', async (t) => {
+  const draft = await fixture(t, { [listing]: { ...published, draft: true } })
+  assert.deepEqual((await draft.run()).snapshot.teams, [])
+  const uploading = await fixture(t, {
+    [listing]: published,
+    [assets]: [{ id: 42, name: 'results.json', state: 'starter' }],
+  })
+  assert.deepEqual((await uploading.run()).snapshot.teams, [])
+})
+
+test('asset download failure does not fall back to empty data', async (t) => {
+  const f = await fixture(
+    t,
+    {
+      [listing]: published,
+      [assets]: [{ id: 42, name: 'results.json', state: 'uploaded' }],
+      '/releases/assets/42': 404,
+    },
+    snapshot(),
+  )
+  await assert.rejects(f.run(), /GitHub API 404/)
+  assert.deepEqual(await f.read(), snapshot())
 })

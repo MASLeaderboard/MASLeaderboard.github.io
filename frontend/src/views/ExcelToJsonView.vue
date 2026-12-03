@@ -313,7 +313,7 @@ function downloadResults() {
       </div>
       <aside class="publish-callout" aria-labelledby="publish-heading">
         <h3 id="publish-heading">GitHub에서 결과 공개</h3>
-        <p>GitHub Releases에서 results로 시작하는 새 태그를 만들고, 다운로드한 results.json을 첨부한 뒤 Publish release를 누르세요. 초안과 사전 릴리스는 배포되지 않습니다.</p>
+        <p>GitHub Releases의 results 태그 릴리스를 편집해 기존 첨부 파일을 삭제하고, 새 results.json을 업로드한 뒤 저장하세요. 정식으로 게시된 릴리스를 사용합니다.</p>
         <div class="publish-path">
           <pre><code>{{ publishPath }}</code></pre>
           <button class="excel-button outline-button" type="button" @click="copyPublishPath">
@@ -323,7 +323,7 @@ function downloadResults() {
         <p v-if="copyStatus" class="copy-feedback" role="status">
           {{ copyStatus === 'copied' ? '파일명을 복사했어요.' : '파일명을 선택해 직접 복사해 주세요.' }}
         </p>
-        <p>Actions의 Deploy GitHub Pages가 검증 후 자동 배포합니다. 실패하면 기존 공개 결과가 유지됩니다.</p>
+        <p>5분 간격으로 변경을 확인해 검증 후 자동 배포합니다. GitHub 상황에 따라 지연될 수 있으며, 실패하면 기존 공개 결과가 유지됩니다.</p>
       </aside>
     </section>
   </div>

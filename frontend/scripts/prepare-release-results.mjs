@@ -1,19 +1,18 @@
 import { readFile, writeFile, appendFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { createHash } from 'node:crypto'
 import { validateResults } from './validate-results.mjs'
 
-export function selectResultsRelease(releases) {
-  return releases
-    .filter(
-      (release) =>
-        !release.draft &&
-        !release.prerelease &&
-        release.tag_name?.startsWith('results') &&
-        release.published_at,
-    )
-    .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at) || b.id - a.id)[0]
-}
+const fingerprint = (snapshot) =>
+  createHash('sha256').update(JSON.stringify(snapshot)).digest('hex')
+const emptyResults = () => ({
+  schemaVersion: 2,
+  updatedAt: new Date().toISOString(),
+  teams: [],
+  leaderboard: [],
+  attempts: [],
+})
 
 export async function prepareResults({
   repository = process.env.GITHUB_REPOSITORY,
@@ -21,77 +20,112 @@ export async function prepareResults({
   apiUrl = process.env.GITHUB_API_URL || 'https://api.github.com',
   directory = process.cwd(),
   fetchImpl = fetch,
+  deployedUrl = process.env.DEPLOYED_SITE_URL,
+  eventName = process.env.GITHUB_EVENT_NAME,
   summaryPath = process.env.GITHUB_STEP_SUMMARY,
+  outputPath = process.env.GITHUB_OUTPUT,
+  sourceCommit = process.env.SOURCE_COMMIT,
 } = {}) {
   if (!repository || !token) throw new Error('GITHUB_REPOSITORY와 GITHUB_TOKEN이 필요합니다.')
-  const headers = {
-    Authorization: `Bearer ${token}`,
-    Accept: 'application/vnd.github+json',
-    'X-GitHub-Api-Version': '2022-11-28',
-  }
-  async function request(path, accept = headers.Accept) {
+  if (eventName === 'schedule' && !deployedUrl)
+    throw new Error('정기 확인에는 DEPLOYED_SITE_URL이 필요합니다.')
+  async function request(path, accept = 'application/vnd.github+json', optional = false) {
     const response = await fetchImpl(`${apiUrl}/repos/${repository}${path}`, {
-      headers: { ...headers, Accept: accept },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: accept,
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
       signal: AbortSignal.timeout(60_000),
     })
+    if (optional && response.status === 404) return undefined
     if (!response.ok) throw new Error(`GitHub API ${response.status}: ${path}`)
     return response
   }
-  async function list(path) {
-    const entries = []
+  let deployedRequest
+  function readDeployed() {
+    deployedRequest ??= (async () => {
+      if (!deployedUrl) return undefined
+      // Never send the repository token to the public website.
+      const url = `${deployedUrl.replace(/\/$/, '')}/data/results.json?v=${Date.now()}`
+      const response = await fetchImpl(url, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(60_000),
+      })
+      if (response.status === 404) return undefined
+      if (!response.ok) throw new Error(`공개 결과 요청 실패 (${response.status})`)
+      return response.json()
+    })()
+    return deployedRequest
+  }
+  const response = await request('/releases/tags/results', undefined, true)
+  const release = response ? await response.json() : undefined
+  const tasks = JSON.parse(await readFile(resolve(directory, 'public/data/tasks.json'), 'utf8'))
+  let asset
+  if (release && !release.draft && !release.prerelease) {
     for (let page = 1; ; page++) {
-      const batch = await (await request(`${path}?per_page=100&page=${page}`)).json()
-      if (!Array.isArray(batch)) throw new Error(`GitHub API 배열 응답이 필요합니다: ${path}`)
-      entries.push(...batch)
-      if (batch.length < 100) return entries
+      const batch = await (
+        await request(`/releases/${release.id}/assets?per_page=100&page=${page}`)
+      ).json()
+      if (!Array.isArray(batch)) throw new Error('GitHub API: 첨부 파일 목록 형식이 잘못됐습니다.')
+      asset = batch.find((item) => item.name === 'results.json' && item.state === 'uploaded')
+      if (asset || batch.length < 100) break
     }
   }
-  const release = selectResultsRelease(await list('/releases'))
-  const tasks = JSON.parse(await readFile(resolve(directory, 'public/data/tasks.json'), 'utf8'))
-  const destination = resolve(directory, 'public/data/results.json')
   let snapshot
   let source
-  if (release) {
-    const assets = await list(`/releases/${release.id}/assets`)
-    const asset = assets.find((item) => item.name === 'results.json' && item.state === 'uploaded')
-    if (!asset)
-      throw new Error(
-        `${release.tag_name}: results.json 첨부 파일이 없습니다. 새 결과 Release를 게시하세요.`,
-      )
+  if (asset) {
     snapshot = await (
       await request(`/releases/assets/${asset.id}`, 'application/octet-stream')
     ).json()
-    source = `Release ${release.tag_name} (published ${release.published_at})`
+    source = `results Release / asset ${asset.id}`
   } else {
-    // Bootstrap only: once any results release exists, never fall back to repository data.
-    try {
-      snapshot = JSON.parse(await readFile(destination, 'utf8'))
-      source = '저장소 results.json (첫 결과 Release 게시 전)'
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error
-      snapshot = {
-        schemaVersion: 2,
-        updatedAt: new Date().toISOString(),
-        teams: [],
-        leaderboard: [],
-        attempts: [],
-      }
-      source = '빈 결과 (첫 결과 Release 게시 전)'
-    }
+    // An upload has a delete/add gap. Keep the published data during that gap.
+    snapshot = await readDeployed()
+    source = snapshot ? '첨부 파일 대기: 기존 공개 결과 유지' : '최초 빈 결과'
+    snapshot ??= emptyResults()
   }
   validateResults(snapshot, tasks)
-  // Do not overwrite the build input until download and validation both succeed.
-  await writeFile(destination, `${JSON.stringify(snapshot, null, 2)}\n`)
-  const message = `결과 검증 성공: ${source}; 팀 ${snapshot.teams.length}, 순위 ${snapshot.leaderboard.length}, 응시 ${snapshot.attempts.length}`
-  console.log(message)
-  if (summaryPath) {
-    // Tag names are untrusted text; use a JSON code block in the summary.
+  const deployed = eventName === 'schedule' ? await readDeployed() : undefined
+  let sameCode = true
+  if (eventName === 'schedule' && sourceCommit) {
+    const response = await fetchImpl(
+      `${deployedUrl.replace(/\/$/, '')}/data/deployment.json?v=${Date.now()}`,
+      {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(60_000),
+      },
+    )
+    if (response.status === 404) sameCode = false
+    else {
+      if (!response.ok) throw new Error(`공개 배포 정보 요청 실패 (${response.status})`)
+      sameCode = (await response.json()).sourceCommit === sourceCommit
+    }
+  }
+  const changed =
+    eventName !== 'schedule' ||
+    !sameCode ||
+    !deployed ||
+    fingerprint(snapshot) !== fingerprint(deployed)
+  await writeFile(
+    resolve(directory, 'public/data/results.json'),
+    `${JSON.stringify(snapshot, null, 2)}\n`,
+  )
+  if (sourceCommit)
+    await writeFile(
+      resolve(directory, 'public/data/deployment.json'),
+      `${JSON.stringify({ sourceCommit })}\n`,
+    )
+  console.log(
+    `${changed ? '배포 준비' : '변경 없음: 배포 생략'}: ${source}; 팀 ${snapshot.teams.length}, 순위 ${snapshot.leaderboard.length}, 응시 ${snapshot.attempts.length}`,
+  )
+  if (outputPath) await appendFile(outputPath, `changed=${changed}\n`)
+  if (summaryPath)
     await appendFile(
       summaryPath,
-      `### 배포 결과 데이터\n\n\`\`\`json\n${JSON.stringify({ source, updatedAt: snapshot.updatedAt, teams: snapshot.teams.length, leaderboard: snapshot.leaderboard.length, attempts: snapshot.attempts.length }, null, 2)}\n\`\`\`\n`,
+      `### 결과 데이터\n\n\`\`\`json\n${JSON.stringify({ source, changed, updatedAt: snapshot.updatedAt }, null, 2)}\n\`\`\`\n`,
     )
-  }
-  return { snapshot, release }
+  return { snapshot, release, changed }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
