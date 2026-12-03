@@ -50,6 +50,10 @@ jobs:
       - run: npm run typecheck
         if: steps.results.outputs.changed == 'true'
         working-directory: frontend
+      - name: Test complete results build
+        if: steps.results.outputs.changed == 'true'
+        run: npm run test:release-integration
+        working-directory: frontend
       - run: npm run build
         if: steps.results.outputs.changed == 'true'
         working-directory: frontend
