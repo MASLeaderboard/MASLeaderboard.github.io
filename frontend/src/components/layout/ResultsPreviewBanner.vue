@@ -10,7 +10,7 @@ defineProps<{ fileName?: string; publicPath: string }>()
       <p v-else>엑셀 업로드 화면에서 파일을 다시 선택하세요.</p>
     </div>
     <div class="flex flex-wrap gap-2">
-      <RouterLink class="secondary-button" to="/submit">엑셀 업로드로</RouterLink>
+      <RouterLink class="secondary-button" :to="{ name: 'upload' }">엑셀 업로드로</RouterLink>
       <RouterLink class="secondary-button" :to="publicPath">공개 결과 보기</RouterLink>
     </div>
   </aside>

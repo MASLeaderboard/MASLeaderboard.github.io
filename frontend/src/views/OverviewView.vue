@@ -11,7 +11,7 @@ const scenarioIcon = (index: number) => index === 0 ? 'grid' as const : index ==
       <div>
         <span class="eyebrow">PUBLIC HACKATHON</span>
         <h1><strong>Challenge Overview</strong></h1>
-        <p class="font-medium">정적 JSON으로 운영되는 공개 해커톤 리더보드입니다.</p>
+        <p class="font-medium">2026 로봇 해커톤 리더보드입니다.</p>
       </div>
     </section>
     <p v-if="store.loading" class="panel">데이터를 불러오는 중입니다…</p>
@@ -21,16 +21,16 @@ const scenarioIcon = (index: number) => index === 0 ? 'grid' as const : index ==
     </p>
     <section class="metrics-grid grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       <MetricCard label="참가 팀" :value="store.teams.length" hint="teams.json" tone="blue">
-        <AppIcon name="users" />
+        <AppIcon name="users" :size="24" />
       </MetricCard>
       <MetricCard label="완료 결과" :value="store.completedCount" hint="COMPLETED" tone="orange">
-        <AppIcon name="trophy" />
+        <AppIcon name="trophy" :size="24" />
       </MetricCard>
       <MetricCard label="시나리오" :value="store.scenarios.length" hint="tasks.json" tone="violet">
-        <AppIcon name="grid" />
+        <AppIcon name="grid" :size="24" />
       </MetricCard>
       <MetricCard label="전체 태스크" :value="store.scenarios.flatMap((item) => item.tasks).length" hint="공개 과제" tone="green">
-        <AppIcon name="database" />
+        <AppIcon name="database" :size="24" />
       </MetricCard>
     </section>
     <section class="section-block">

@@ -16,12 +16,12 @@ Vue 3와 정적 JSON으로 운영하는 공개 해커톤 리더보드입니다. 
 
 ## 화면 구성
 
-| 경로                                 | 설명                               |
-| ------------------------------------ | ---------------------------------- |
-| `/#/overview`                        | 참가 현황과 시나리오별 태스크 요약 |
-| `/#/leaderboard/:scenarioId/:taskId` | 태스크별 공식 순위와 세부 지표     |
-| `/#/attempts/:scenarioId/:taskId`    | 팀별 대표 회차와 전체 회차 상세    |
-| `/#/data`                            | 공개 태스크 검색 및 자료 다운로드  |
+| 경로                                 | 설명                                    |
+| ------------------------------------ | --------------------------------------- |
+| `/#/overview`                        | 참가 현황과 시나리오별 태스크 요약      |
+| `/#/leaderboard/:scenarioId/:taskId` | 태스크별 공식 순위와 세부 지표          |
+| `/#/attempts/:scenarioId/:taskId`    | 팀별 대표 회차와 전체 회차 상세         |
+| `/#/data`                            | 공개 태스크 검색 및 자료 다운로드       |
 | `/#/submit`                          | 운영 엑셀 검증, 미리보기, JSON 다운로드 |
 
 GitHub Pages에서 직접 접속하거나 새로고침해도 404가 발생하지 않도록 해시 라우팅을 사용합니다.
@@ -101,25 +101,17 @@ Release 관련 변수가 없으면 Data 화면의 릴리즈 바로가기와 ZIP 
 
 ### 엑셀로 결과 업데이트
 
-1. 최신 운영 엑셀의 `팀목록`, `리더보드`, `응시상세` 시트를 작성합니다. 결과는 파일에 입력한 전체 목록으로 교체되므로 계속 공개할 이전 결과도 포함합니다.
+1. `리더보드_응시상세_입력양식_v2.xlsx`의 `팀목록`, `리더보드`, `응시상세` 시트를 작성합니다. 결과는 파일에 입력한 전체 목록으로 교체되므로 계속 공개할 이전 결과도 포함합니다.
 2. 사이트의 **엑셀 업로드**에서 파일을 선택합니다. 검증 오류는 시트, 행, 항목별로 표시됩니다. 두 미리보기 화면에서 결과를 확인합니다.
 3. **results.json 다운로드**를 누르고, 저장소의 `frontend/public/data/results.json`으로 추가하거나 교체하는 PR을 올립니다. 기본 브랜치에 병합되면 기존 Pages 워크플로가 사이트에 반영합니다.
 
-엑셀은 브라우저 내에서 처리되며, 미리보기는 페이지를 새로 열면 사라집니다. 변환은 현재 공개 데이터에서 이름이 같은 팀의 ID를 재사용합니다. 엑셀에서 이름을 변경한 팀은 새 팀으로 인식하므로, 기존 ID를 유지해야 하는 이름 변경은 PR에서 ID와 관련 참조를 확인합니다. 리더보드의 가져온 결과는 완료 상태로 저장하고, 응시상세의 초 단위 값은 `submitTimeSeconds`에 숫자로 저장합니다.
+엑셀은 브라우저 내에서 처리되며, 미리보기는 페이지를 새로 열면 사라집니다. 변환은 현재 공개 데이터에서 이름이 같은 팀의 ID를 재사용합니다. 엑셀에서 이름을 변경한 팀은 새 팀으로 인식하므로, 기존 ID를 유지해야 하는 이름 변경은 PR에서 ID와 관련 참조를 확인합니다.
 
-앱은 `tasks.json`과 `results.json`을 읽습니다. `results.json`이 아직 없으면 기존 `teams.json`, `leaderboard.json`, `attempts.json`으로 결과를 불러옵니다. 아래는 기존 데이터와 태스크 설정의 형식입니다.
+다운로드 파일의 `schemaVersion`은 `2`입니다. 탐사율과 일치율은 퍼센트 포인트 숫자(예: `97`), 통신 절약은 소수 비율(예: `0.022`), 통신량은 바이트로 저장합니다. 응시상세의 제출·찾은 시각은 `submitTimeSeconds`에 저장합니다. Fire Edit은 회차 대신 시나리오와 로봇뷰를 사용하고, 오더 피킹은 같은 회차의 서로 다른 시도를 구분합니다. 값까지 같은 Fire Edit 중복 행은 검증 안내에 표시하고 한 번만 반영합니다.
 
-### 1. 팀 등록: `teams.json`
+앱은 `tasks.json`과 `results.json`을 읽고, 기존 스키마 1 결과도 계속 표시합니다. `results.json`이 없던 구버전 배포에는 기존 `teams.json`, `leaderboard.json`, `attempts.json`을 읽는 호환 경로가 있습니다. 아래는 기존 데이터와 태스크 설정의 형식입니다.
 
-`teamId`는 결과 파일에서 참조하므로 등록 후 변경하지 않는 식별자로 사용합니다. 팀명은 `teamName`만 수정하면 모든 화면에 반영됩니다.
-
-```json
-{
-  "teams": [{ "teamId": "team-003", "teamName": "새 팀" }]
-}
-```
-
-### 2. 시나리오와 태스크 등록: `tasks.json`
+### 1. 시나리오와 태스크 등록: `tasks.json`
 
 ```json
 {
@@ -155,66 +147,6 @@ Release 관련 변수가 없으면 Data 화면의 릴리즈 바로가기와 ZIP 
 - `leaderboard.columns`: 표시할 열과 순서를 정의합니다. `team`과 `score`는 각각 팀명과 최종 점수를 사용하고, 나머지 키는 결과의 `metrics`에서 찾습니다.
 - `format`: `number`, `score`, `percent`, `seconds`, `megabytes`, `status`, `text`를 지원합니다.
 - `baseline`: 선택 사항이며 리더보드 하단에 기준 정책 행을 표시합니다.
-
-### 3. 리더보드 결과 등록: `leaderboard.json`
-
-```json
-{
-  "updatedAt": "2026-11-23T14:30:00+09:00",
-  "results": [
-    {
-      "submissionId": "team-003-s01-t01-v001",
-      "teamId": "team-003",
-      "scenarioId": "scenario-01",
-      "taskId": "task-01",
-      "score": 1.184,
-      "status": "COMPLETED",
-      "submittedAt": "2026-11-23T13:30:00+09:00",
-      "gradedAt": "2026-11-23T14:10:00+09:00",
-      "metrics": {
-        "exploration": 97,
-        "consistency": 95,
-        "modelSize": 0.42,
-        "reproduction": "재현됨"
-      }
-    }
-  ]
-}
-```
-
-- `status`는 `COMPLETED`, `FAILED`, `PENDING` 중 하나입니다.
-- 순위에는 `COMPLETED` 결과만 포함되며 팀마다 가장 높은 `score` 하나를 사용합니다.
-- 점수 내림차순으로 정렬하고, 동점은 같은 순위를 부여한 뒤 다음 순위를 건너뛰는 경쟁 순위를 적용합니다.
-- `metrics`의 키는 해당 태스크의 `leaderboard.columns[].key`와 맞춰야 합니다.
-- 잘못된 숫자·날짜·상태 또는 존재하지 않는 팀/태스크 참조는 그 결과만 제외하고 화면에 경고합니다.
-
-### 4. 응시 상세 등록: `attempts.json`
-
-```json
-{
-  "updatedAt": "2026-11-23T14:30:00+09:00",
-  "attempts": [
-    {
-      "attemptId": "team-003-s01-t01-r01",
-      "teamId": "team-003",
-      "scenarioId": "scenario-01",
-      "taskId": "task-01",
-      "round": 1,
-      "completed": true,
-      "submittedAt": "2026-11-23T13:30:00+09:00",
-      "explorationRate": 97,
-      "consistencyRate": 95,
-      "contacts": 1,
-      "taskScore": 0.445,
-      "communicationSavings": 55,
-      "finalScore": 1.065,
-      "measurementStatus": "정상"
-    }
-  ]
-}
-```
-
-측정값은 숫자 또는 `null`을 사용할 수 있습니다. 팀 목록은 이름순, 각 팀의 회차는 `round` 오름차순으로 표시됩니다. 요약 표에는 첫 회차가 보이며 팀 행을 선택하면 등록된 전체 회차가 펼쳐집니다.
 
 ## GitHub Release 자료 배포
 

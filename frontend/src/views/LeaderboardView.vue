@@ -18,7 +18,7 @@ const rows = computed(() => activeScenario.value && activeTask.value
   ? store.ranked(activeScenario.value.id, activeTask.value.id, preview.value?.snapshot) : [])
 const updated = computed(() => {
   const stamp = preview.value?.snapshot.updatedAt ?? store.updatedAt
-  return stamp ? new Date(stamp).toLocaleString('ko-KR') : '미등록'
+  return stamp ? new Date(stamp).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '미등록'
 })
 
 watchEffect(() => {
@@ -99,7 +99,7 @@ function selectScenario(id: string) {
             <p>{{ activeTask.leaderboard.description }}</p>
           </div>
           <div class="board-meta">
-            <span><i class="live-dot"></i>{{ rows.length }} teams</span>
+            <span><i class="live-dot"></i>{{ rows.length }}팀</span>
             <span>업데이트 {{ updated }}</span>
           </div>
         </div>

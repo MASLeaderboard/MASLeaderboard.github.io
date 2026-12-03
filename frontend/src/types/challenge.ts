@@ -18,7 +18,7 @@ export type MetricValue = string | number | boolean | null
 export interface LeaderboardColumn {
   key: string
   label: string
-  format: 'number' | 'score' | 'percent' | 'seconds' | 'megabytes' | 'status' | 'text'
+  format: 'number' | 'score' | 'percent' | 'seconds' | 'megabytes' | 'bytes' | 'status' | 'text'
 }
 
 export interface TaskLeaderboard {
@@ -61,8 +61,8 @@ export interface AttemptResult {
   teamId: string
   scenarioId: string
   taskId: string
-  round: number
-  completed: boolean
+  round: number | null
+  completed: boolean | null
   submittedAt?: string
   submitTimeSeconds?: number | null
   explorationRate: number | null
@@ -72,10 +72,11 @@ export interface AttemptResult {
   communicationSavings: number | null
   finalScore: number | null
   measurementStatus: string
+  metrics?: Record<string, MetricValue>
 }
 
 export interface ResultsSnapshot {
-  schemaVersion: 1
+  schemaVersion: 2
   updatedAt: string
   teams: Team[]
   leaderboard: LeaderboardResult[]

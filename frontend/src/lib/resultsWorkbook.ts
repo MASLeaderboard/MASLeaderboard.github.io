@@ -1,4 +1,5 @@
 import { read, SSF, utils } from 'xlsx'
+import { attemptLayout } from './attemptLayout'
 import type { 
   AttemptResult, LeaderboardResult, MetricValue, 
   ResultsSnapshot, StaticScenario, Team 
@@ -11,19 +12,47 @@ const fireScoreHeader = 'Score'
 const submittedHeader = '제출 일시 (KST)'
 const gradedHeader = '채점 일시 (KST)'
 const countHeader = '완주 / 찾음 (횟수/전체)'
-const secondsHeader = '제출 시각(초)'
-const reproductionStates = ['재현됨', '확인 중', '확인 못 함', '재현 안 됨']
-const measurementStates = ['확인 중', '정상', '실패', '확인 못 함', '다시 잼']
-const metricHeaders = [
+const secondsHeader = '제출 / 찾은 시각 (초)'
+const resultHeader = '결과'
+const bytesHeader = '통신량 (B)'
+const savingsHeader = '통신 절약'
+const reproductionStates = [
+  '재현됨', '재현 됨', '확인 중', '확인 못 함', '재현 안 됨',
+  '학습 완료 성능 미재현', '학습완료·성능미재현', '미실시', '실행실패', '실행 실패',
+]
+const measurementStates = ['확인 중', '정상', '실패', '확인 못 함', '다시 잼', '보류', '정상(다시돎)', '정상 (다시 돎)']
+const legacyMetricHeaders = [
   ['과제 점수', 'taskScore'], ['제출 시각 (초)', 'submitTime'], ['찾은 시각 (초)', 'foundTime'],
   ['시간 점수', 'timeScore'], ['탐사율 (%)', 'exploration'], ['일치율 (%)', 'consistency'],
-  ['접촉 (회)', 'collisions'], ['통신 절약 (%)', 'communication'], ['통신량 (MB)', 'modelSize'],
+  ['접촉 (회)', 'collisions'], ['통신 절약 (%)', 'communication'], ['통신량 (B)', 'modelSize'],
   ['재현 상태', 'reproduction'], ['정합성', 'accuracy'], ['일관성', 'consistency'],
   ['심미성', 'aesthetics'], ['Entries', 'entries'], ['Last', 'last'],
 ] as const
-const attemptHeaders = [
-  teamHeader, taskHeader, '회차', '완주 여부', secondsHeader, '탐사율 (%)', '일치율 (%)',
+const metricHeaders = [
+  ['과제 점수', 'taskScore'], ['시간 점수', 'timeScore'], ['탐사율 (%)', 'exploration'],
+  ['일치율 (%)', 'consistency'], ['접촉 (회)', 'collisions'], [savingsHeader, 'communication'],
+  [bytesHeader, 'communicationBytes'], ['재현 상태', 'reproduction'], ['정합성', 'accuracy'],
+  ['일관성', 'consistency'], ['심미성', 'aesthetics'], ['Entries', 'entries'], ['Last', 'last'],
+  ['화재 인식 점수', 'fireRecognitionScore'], ['끝 시각 (초)', 'endTime'],
+] as const
+const legacyAttemptHeaders = [
+  teamHeader, taskHeader, '회차', '완주 여부', '제출 시각(초)', '탐사율 (%)', '일치율 (%)',
   '접촉 (회)', '과제 점수', '통신 절약 (%)', '최종 점수', '측정 상태',
+]
+const detailMetricHeaders = [
+  [bytesHeader, 'communicationBytes', 'integer'], ['실시간 비율', 'realTimeRatio', 'number'],
+  ['시도', 'trial', 'text'], ['찾은 사람 (횟수/전체)', 'found', 'fraction'],
+  ['화재 인식 점수', 'fireRecognitionScore', 'score'], ['사람 보고 점수', 'reportScore', 'score'],
+  ['끝 시각 (초)', 'endTime', 'number'], ['주문 목록', 'orderList', 'text'], ['끝난 사유', 'finishReason', 'text'],
+  ['최소 통신 크기 (B)', 'minimumCommunicationBytes', 'integer'],
+  ['시나리오', 'videoScenario', 'text'], ['로봇뷰', 'robotView', 'text'],
+  ['정합성', 'accuracy', 'score'], ['일관성', 'consistency', 'score'], ['심미성', 'aesthetics', 'score'],
+  ['생성 속도', 'generationSpeed', 'text'], ['평가 상태', 'evaluationStatus', 'text'],
+] as const
+const attemptHeaders = [
+  teamHeader, taskHeader, '회차', resultHeader, secondsHeader, '탐사율 (%)', '일치율 (%)',
+  '접촉 (회)', '과제 점수', savingsHeader, '최종 점수', '측정 상태',
+  ...detailMetricHeaders.map(([header]) => header),
 ]
 
 const headerRow = 7
@@ -42,7 +71,7 @@ export interface WorkbookIssue {
   message: string
 }
 
-type WorkbookImport = { issues: WorkbookIssue[]; snapshot: ResultsSnapshot | null }
+type WorkbookImport = { issues: WorkbookIssue[]; warnings?: WorkbookIssue[]; snapshot: ResultsSnapshot | null }
 type SheetCell = { v?: unknown; t?: string; z?: string; f?: string }
 type Row = { line: number; cells: Map<string, SheetCell> }
 
@@ -66,6 +95,9 @@ function inputRows(
   }
 
   const expected = new Map(headers.map(header => [headerKey(header), header]))
+  if (expected.has(headerKey('제출 시각 (초)'))) {
+    expected.set(headerKey('제출 시간 (초)'), expected.get(headerKey('제출 시각 (초)'))!)
+  }
   const columns = new Map<number, string>()
   const seenHeaders = new Set<string>()
   const rows = new Map<number, Row>()
@@ -149,22 +181,21 @@ function rowFields(row: Row, sheet: string, issues: WorkbookIssue[]) {
     issues.push({ sheet, row: row.line, column, message })
 
   // 수식 에러(cell.t === 'e') 혹은 수식은 있지만 계산된 캐시 값(cell.v)이 없는 경우 에러 발생
-  function value(column: string) {
+  function value(column: string, missingMessage?: string) {
     const cell = row.cells.get(column)
     if (cell?.t === 'e' || (cell?.f && cell.v == null)) {
       issue(column, '수식에 오류가 있거나 계산된 값이 없습니다. 엑셀에서 확인하고 다시 저장하세요.')
       return undefined
     }
-    return typeof cell?.v === 'string' ? normalize(cell.v) : cell?.v
+    const input = typeof cell?.v === 'string' ? normalize(cell.v) : cell?.v
+    if (missingMessage && (input == null || input === '')) issue(column, missingMessage)
+    return input
   }
 
   // 문자열 또는 숫자를 문자열로 통일해서 반환
   function label(column: string, required = false) {
-    const input = value(column)
-    if (input == null || input === '') {
-      if (required && !row.cells.has(column)) issue(column, '값을 입력하세요.')
-      return undefined
-    }
+    const input = value(column, required ? '값을 입력하세요.' : undefined)
+    if (input == null || input === '') return undefined
     if (typeof input === 'string' || typeof input === 'number') 
       return String(input)
     issue(column, '문자 값을 입력하세요.')
@@ -174,15 +205,11 @@ function rowFields(row: Row, sheet: string, issues: WorkbookIssue[]) {
     required?: boolean; 
     integer?: boolean; 
     min?: number; 
-    percent?: boolean 
+    percent?: boolean
+    max?: number
   } = {}) {
-    const input = value(column)
-    if (input == null || input === '') {
-      // 값이 없고 필수 입력이면 에러
-      if (options.required && !row.cells.has(column)) 
-        issue(column, '숫자를 입력하세요.')
-      return null
-    }
+    const input = value(column, options.required ? '숫자를 입력하세요.' : undefined)
+    if (input == null || input === '') return null
     let numeric = typeof input === 'number' ? input : NaN
 
     if (typeof input === 'string') {
@@ -195,11 +222,23 @@ function rowFields(row: Row, sheet: string, issues: WorkbookIssue[]) {
     }
 
     // 숫자 형식이 아니거나 옵션 조건에 맞지 않으면 에러
-    if (!Number.isFinite(numeric) || (options.integer && !Number.isSafeInteger(numeric)) || (options.min !== undefined && numeric < options.min)) {
+    if (!Number.isFinite(numeric) || (options.integer && !Number.isSafeInteger(numeric))
+      || (options.min !== undefined && numeric < options.min) || (options.max !== undefined && numeric > options.max)) {
+      if (options.max !== undefined) {
+        issue(column, `${options.min ?? 0}에서 ${options.max} 사이의 숫자를 입력하세요.`)
+        return null
+      }
       issue(column, `${options.min === undefined ? '' : `${options.min} 이상의 `}${options.integer ? '정수' : '숫자'}를 입력하세요.`)
       return null
     }
     return numeric
+  }
+  function fraction(column: string, required = false) {
+    const input = label(column, required)
+    if (input === undefined) return undefined
+    const pair = /^(\d+)\s*\/\s*(\d+)$/.exec(input)
+    if (pair && +pair[2] > 0 && +pair[1] <= +pair[2]) return `${pair[1]}/${pair[2]}`
+    issue(column, '완료 횟수/전체 횟수 형식으로 입력하세요. 예: 14/15')
   }
   
   function choice(column: string, choices: string[], required = false) {
@@ -210,7 +249,7 @@ function rowFields(row: Row, sheet: string, issues: WorkbookIssue[]) {
     }
     return input
   }
-  return { issue, value, label, number, choice }
+  return { issue, value, label, number, choice, fraction }
 }
 
 // 한국 시각으로 변경
@@ -240,15 +279,20 @@ function koreaTimestamp(input: unknown, date1904: boolean) {
 
 export function importResultsWorkbook(bytes: ArrayBuffer, scenarios: StaticScenario[], publishedTeams: Team[]): WorkbookImport {
   const issues: WorkbookIssue[] = []
+  const warnings: WorkbookIssue[] = []
   // cellNF: CellNumberFormat, 셀에 적용된 숫자 형식 가져오기
   // XLSX.read() ArrayBuffer를 읽어 워크북 객체를 반환
   const workbook = read(bytes, { type: 'array', cellNF: true })
+  const v2 = Object.entries(workbook.Sheets['응시상세'] ?? {}).some(([address, cell]) =>
+    /^[A-Z]+7$/.test(address) && typeof cell.v === 'string' && headerKey(cell.v) === headerKey(secondsHeader),
+  )
+  const boardMetrics = v2 ? metricHeaders : legacyMetricHeaders
   const teamRows = inputRows(workbook, '팀목록', [teamHeader], issues)
   const boardRows = inputRows(workbook, '리더보드', [
     teamHeader, taskHeader, scoreHeader, submittedHeader, gradedHeader, countHeader, fireScoreHeader,
-    ...metricHeaders.map(([header]) => header),
+    ...(v2 ? [secondsHeader] : []), ...boardMetrics.map(([header]) => header),
   ], issues)
-  const attemptRows = inputRows(workbook, '응시상세', attemptHeaders, issues)
+  const attemptRows = inputRows(workbook, '응시상세', v2 ? attemptHeaders : legacyAttemptHeaders, issues)
   if (issues.length) 
     return { issues, snapshot: null }
 
@@ -295,7 +339,7 @@ export function importResultsWorkbook(bytes: ArrayBuffer, scenarios: StaticScena
       fields.issue(teamHeader, `“${name}” 팀을 팀목록에 등록하세요.`)
     if (taskName && !task) 
       fields.issue(taskHeader, `“${taskName}”은 현재 선택할 수 없는 태스크입니다.`)
-    return team && task ? { teamId: team.teamId, scenarioId: task.scenario.id, taskId: task.task.id, task: task.task } : null
+    return { team, task }
   }
 
   // 리더보드 시트에서 제출 결과 가져오기
@@ -306,13 +350,12 @@ export function importResultsWorkbook(bytes: ArrayBuffer, scenarios: StaticScena
   for (const row of boardRows) {
     const rowIssueStart = issues.length
     const fields = rowFields(row, '리더보드', issues)
-    const ref = references(fields)
-    if (!ref) 
-      continue
+    const { team, task: taskRef } = references(fields)
+    if (!taskRef) continue
 
     // 점수, 날짜 파싱
-    const { task, ...ids } = ref
-    const fire = ids.taskId === 'task-04'
+    const { task, scenario } = taskRef
+    const fire = task.id === 'task-04'
     const sourceScore = fire ? fireScoreHeader : scoreHeader
     const score = fields.number(sourceScore, { required: true })
     const applicable = new Set<string>([teamHeader, taskHeader, sourceScore])
@@ -321,8 +364,9 @@ export function importResultsWorkbook(bytes: ArrayBuffer, scenarios: StaticScena
     // fire 태스크가 아닌 경우에만 제출일시, 채점일시를 파싱
     if (!fire) {
       for (const [header, key] of [[submittedHeader, 'submittedAt'], [gradedHeader, 'gradedAt']] as const) {
+        if (v2 && key === 'submittedAt' && ['task-05', 'task-06', 'task-07'].includes(task.id)) continue
         applicable.add(header)
-        const input = fields.value(header)
+        const input = fields.value(header, v2 ? '날짜와 시간을 입력하세요.' : undefined)
         if (input == null || input === '') 
           continue
         const date = koreaTimestamp(input, date1904)
@@ -339,39 +383,48 @@ export function importResultsWorkbook(bytes: ArrayBuffer, scenarios: StaticScena
     const countKey = columns.has('found') ? 'found' : columns.has('runs') ? 'runs' : undefined
     if (countKey) {
       applicable.add(countHeader)
-      const count = fields.label(countHeader)
-      if (count !== undefined) {
-        const fraction = /^(\d+)\s*\/\s*(\d+)$/.exec(count)
-        // 분모가 0보다 크고 분자가 분모보다 작거나 같은 경우에만 유효
-        if (fraction && +fraction[2] > 0 && +fraction[1] <= +fraction[2]) {
-          metrics[countKey] = `${fraction[1]}/${fraction[2]}`
-        } else 
-          fields.issue(countHeader, '완료 횟수/전체 횟수 형식으로 입력하세요. 예: 14/15')
+      const count = fields.fraction(countHeader, v2)
+      if (count !== undefined) metrics[countKey] = count
+    }
+    if (v2) {
+      const timeKey = columns.has('foundTime') ? 'foundTime' : columns.has('submitTime') ? 'submitTime' : undefined
+      if (timeKey) {
+        applicable.add(secondsHeader)
+        const time = fields.number(secondsHeader, { required: true, min: 0 })
+        if (time !== null) metrics[timeKey] = time
       }
     }
 
     // metricHeaders 순서대로 메트릭 값 파싱
-    for (const [header, key] of metricHeaders) {
+    for (const [header, sourceKey] of boardMetrics) {
+      const key = sourceKey === 'modelSize' ? 'communicationBytes' : sourceKey
       const column = columns.get(key)
       if (!column || (header === '일관성' && !fire) || (header === '일치율 (%)' && fire)) 
         continue
       applicable.add(header)
-      const result = key === 'reproduction' ? fields.choice(header, reproductionStates)
-        : column.format === 'text' || column.format === 'status' ? fields.label(header)
+      const result = key === 'reproduction' ? fields.choice(header, reproductionStates, v2)
+        : column.format === 'text' || column.format === 'status' ? fields.label(header, v2)
         : fields.number(header, {
-          integer: key === 'collisions' || key === 'entries',
-          min: ['collisions', 'entries', 'submitTime', 'foundTime', 'modelSize'].includes(key) ? 0 : undefined,
-          percent: column.format === 'percent',
+          required: v2,
+          integer: key === 'collisions' || key === 'entries' || header === bytesHeader,
+          min: ['collisions', 'entries', 'submitTime', 'foundTime', 'endTime', 'communicationBytes', 'exploration'].includes(key)
+            || header === '일치율 (%)' ? 0 : undefined,
+          max: column.format === 'percent' ? 100 : undefined,
+          percent: column.format === 'percent' || (!v2 && key === 'communication'),
         })
-      if (result != null) metrics[key] = result
+      if (result == null) continue
+      if (typeof result === 'number' && sourceKey === 'modelSize') metrics[key] = Math.round(result * 1_000_000)
+      else if (typeof result === 'number' && !v2 && key === 'communication') metrics[key] = result / 100
+      else metrics[key] = result
     }
 
     // 리더보드 시트에서 사용하지 않는 칸이 있는지 검사
     for (const header of row.cells.keys()) {
       if (!applicable.has(header)) fields.issue(header, '선택한 태스크에서 사용하지 않는 칸을 비워주세요.')
     }
-    if (score === null || issues.length !== rowIssueStart) 
+    if (!team || score === null || issues.length !== rowIssueStart)
       continue
+    const ids = { teamId: team.teamId, scenarioId: scenario.id, taskId: task.id }
     const key = `${ids.teamId}-${ids.scenarioId}-${ids.taskId}`
     const signature = JSON.stringify([key, score, dates, metrics])
     if (submissionKeys.has(signature)) {
@@ -386,42 +439,89 @@ export function importResultsWorkbook(bytes: ArrayBuffer, scenarios: StaticScena
 
   // 응시상세
   const attempts: AttemptResult[] = []
-  const attemptKeys = new Set<string>()
+  const attemptKeys = new Map<string, string>()
   for (const row of attemptRows) {
     const rowIssueStart = issues.length
     const fields = rowFields(row, '응시상세', issues)
-    const ref = references(fields)
-    const round = fields.number('회차', { required: true, integer: true, min: 1 })
-    const complete = fields.choice('완주 여부', ['예', '아니요'], true)
-    const submitTimeSeconds = fields.number(secondsHeader, { min: 0 })
-    const explorationRate = fields.number('탐사율 (%)', { percent: true })
-    const consistencyRate = fields.number('일치율 (%)', { percent: true })
-    const contacts = fields.number('접촉 (회)', { min: 0, integer: true })
-    const taskScore = fields.number('과제 점수')
-    const communicationSavings = fields.number('통신 절약 (%)', { percent: true })
-    const finalScore = fields.number('최종 점수')
-    const measurementStatus = fields.choice('측정 상태', measurementStates, true)
-    if (!ref || round === null || complete === undefined || !measurementStatus || issues.length !== rowIssueStart) 
-      continue
+    const { team, task: taskRef } = references(fields)
+    if (!taskRef) continue
+    const { id: taskId } = taskRef.task
+    const { video, orders, fireSearch, hasResult, hasMapRates } = attemptLayout(taskId, !v2)
+    const usesResult = !v2 || hasResult
+    const applicable = new Set<string>([teamHeader, taskHeader])
+    const readNumber = (allowed: boolean, label: string, options?: Parameters<typeof fields.number>[1]) => {
+      if (!allowed) return null
+      applicable.add(label)
+      return fields.number(label, { required: v2, ...options })
+    }
+    const round = readNumber(!video, '회차', { required: true, integer: true, min: 1 })
+    const resultColumn = v2 ? resultHeader : '완주 여부'
+    if (usesResult) applicable.add(resultColumn)
+    const complete = usesResult ? fields.choice(resultColumn, ['예', '아니요'], true) : undefined
+    const submitTimeSeconds = readNumber(usesResult, v2 ? secondsHeader : '제출 시각(초)', { min: 0 })
+    const explorationRate = readNumber(!v2 || hasMapRates, '탐사율 (%)', { percent: true, min: 0, max: 100 })
+    const consistencyRate = readNumber(!v2 || hasMapRates, '일치율 (%)', { percent: true, min: 0, max: 100 })
+    const contacts = readNumber(!video, '접촉 (회)', { min: 0, integer: true })
+    const taskScore = readNumber(!video, '과제 점수')
+    const savings = readNumber(!video, v2 ? savingsHeader : '통신 절약 (%)', { percent: !v2 })
+    const communicationSavings = savings === null || v2 ? savings : savings / 100
+    const finalScore = readNumber(!video, '최종 점수')
+    if (!video) applicable.add('측정 상태')
+    const measurementStatus = video ? '' : fields.label('측정 상태', true)
+    if (measurementStatus && !measurementStates.includes(measurementStatus) && !/^보류\s*:\s*\S/.test(measurementStatus)) {
+      fields.issue('측정 상태', '지정된 측정 상태를 선택하세요. 보류 사유는 “보류: 사유”로 입력할 수 있습니다.')
+    }
 
-    const { teamId, scenarioId, taskId } = ref
-    // 회차 중복 검사
-    const attemptId = `${teamId}-${scenarioId}-${taskId}-r${String(round).padStart(2, '0')}`
-    if (attemptKeys.has(attemptId)) {
-      fields.issue('회차', '같은 팀과 태스크의 회차가 중복되었습니다.')
+    const metrics: Record<string, MetricValue> = {}
+    if (v2) {
+      const keys = video ? ['videoScenario', 'robotView', 'accuracy', 'consistency', 'aesthetics', 'generationSpeed', 'evaluationStatus']
+        : ['communicationBytes', 'realTimeRatio',
+          ...(fireSearch ? ['found', 'fireRecognitionScore', 'reportScore', 'endTime'] : []),
+          ...(orders ? ['trial', 'endTime', 'orderList', 'finishReason', 'minimumCommunicationBytes'] : []),
+        ]
+      for (const [header, key, kind] of detailMetricHeaders) {
+        if (!keys.includes(key)) continue
+        applicable.add(header)
+        const value = kind === 'text' ? fields.label(header, true)
+          : kind === 'fraction' ? fields.fraction(header, true)
+          : fields.number(header, { required: true, integer: kind === 'integer', min: kind === 'score' ? undefined : 0 })
+        if (value != null) metrics[key] = value
+      }
+      for (const header of row.cells.keys()) {
+        if (!applicable.has(header)) fields.issue(header, '선택한 태스크에서 사용하지 않는 칸을 비워주세요.')
+      }
+    }
+    if (!team || issues.length !== rowIssueStart) continue
+    const { teamId } = team
+    const { id: scenarioId } = taskRef.scenario
+    const prefix = `${teamId}-${scenarioId}-${taskId}`
+    const identity = video
+      ? `video-${encodeURIComponent(String(metrics.videoScenario))}/${encodeURIComponent(String(metrics.robotView))}`
+      : `r${String(round).padStart(2, '0')}${orders && metrics.trial ? `-${encodeURIComponent(String(metrics.trial))}` : ''}`
+    const record: AttemptResult = {
+      attemptId: `${prefix}-${identity}`, teamId, scenarioId, taskId, round,
+      completed: complete === undefined ? null : complete === '예', submitTimeSeconds,
+      explorationRate, consistencyRate, contacts, taskScore, communicationSavings, finalScore,
+      measurementStatus: measurementStatus ?? '', ...(v2 ? { metrics } : {}),
+    }
+    const signature = JSON.stringify(record)
+    if (attemptKeys.has(record.attemptId)) {
+      const column = video ? '로봇뷰' : orders ? '시도' : '회차'
+      if (video && attemptKeys.get(record.attemptId) === signature) {
+        warnings.push({ sheet: '응시상세', row: row.line, column, message: '동일한 영상 평가 행이 앞에 있어 한 건만 반영했습니다.' })
+      } else {
+        fields.issue(column, video ? '같은 팀의 영상 평가 값이 중복되었습니다.' : '같은 팀과 태스크의 회차와 시도가 중복되었습니다.')
+      }
       continue
     }
-    attemptKeys.add(attemptId)
-    attempts.push({
-      attemptId, teamId, scenarioId, taskId, round, completed: complete === '예', submitTimeSeconds,
-      explorationRate, consistencyRate, contacts, taskScore, communicationSavings, finalScore, measurementStatus,
-    })
+    attemptKeys.set(record.attemptId, signature)
+    attempts.push(record)
   }
 
   return {
-    issues,
+    issues, warnings,
     snapshot: issues.length ? null : {
-      schemaVersion: 1, updatedAt: new Date().toISOString(),
+      schemaVersion: 2, updatedAt: new Date().toISOString(),
       teams: [...teamsByName.values()], leaderboard, attempts,
     },
   }

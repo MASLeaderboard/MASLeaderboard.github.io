@@ -26,11 +26,11 @@
               { "key": "exploration", "label": "탐사율", "format": "percent" },
               { "key": "consistency", "label": "일치율", "format": "percent" },
               { "key": "collisions", "label": "접촉", "format": "number" },
-              { "key": "communication", "label": "통신 절약", "format": "percent" },
-              { "key": "modelSize", "label": "통신량", "format": "megabytes" },
+              { "key": "communication", "label": "통신 절약", "format": "number" },
+              { "key": "communicationBytes", "label": "통신량", "format": "bytes" },
               { "key": "reproduction", "label": "재현", "format": "status" }
             ],
-            "baseline": { "score": 1.0, "taskScore": 0.441, "modelSize": 17.4 }
+            "baseline": { "score": 1.0, "taskScore": 0.441, "communicationBytes": 17400000 }
           }
         },
         {
@@ -50,11 +50,11 @@
               { "key": "foundTime", "label": "찾은 시각", "format": "seconds" },
               { "key": "timeScore", "label": "시간 점수", "format": "score" },
               { "key": "collisions", "label": "접촉", "format": "number" },
-              { "key": "communication", "label": "통신 절약", "format": "percent" },
-              { "key": "modelSize", "label": "통신량", "format": "megabytes" },
+              { "key": "communication", "label": "통신 절약", "format": "number" },
+              { "key": "communicationBytes", "label": "통신량", "format": "bytes" },
               { "key": "reproduction", "label": "재현", "format": "status" }
             ],
-            "baseline": { "score": 0.789, "modelSize": 7.6 }
+            "baseline": { "score": 0.789, "communicationBytes": 7600000 }
           }
         }
       ]
@@ -84,10 +84,10 @@
               { "key": "exploration", "label": "탐사율", "format": "percent" },
               { "key": "consistency", "label": "일치율", "format": "percent" },
               { "key": "collisions", "label": "접촉", "format": "number" },
-              { "key": "communication", "label": "통신 절약", "format": "percent" },
-              { "key": "modelSize", "label": "통신량", "format": "megabytes" }
+              { "key": "communication", "label": "통신 절약", "format": "number" },
+              { "key": "communicationBytes", "label": "통신량", "format": "bytes" }
             ],
-            "baseline": { "score": 1.0, "taskScore": 0.791, "modelSize": 150.1 }
+            "baseline": { "score": 1.0, "taskScore": 0.791, "communicationBytes": 150100000 }
           }
         },
         {
@@ -109,14 +109,76 @@
             ]
           }
         },
-        { "id": "task-05", "name": "화재 사람 찾기", "status": "coming-soon" }
+        {
+          "id": "task-05", "name": "화재 사람 찾기", "status": "active",
+          "download": { 
+            "asset": "scenario-02-task-05.zip" 
+          },
+          "leaderboard": {
+            "title": "재난 대응 화재 사람 찾기",
+            "description": "응시 점수 평균을 기준으로 정렬합니다.",
+            "columns": [
+              { "key": "formula", "label": "공식", "format": "number" },
+              { "key": "team", "label": "팀", "format": "text" },
+              { "key": "score", "label": "응시 점수", "format": "score" },
+              { "key": "taskScore", "label": "과제 점수", "format": "score" },
+              { "key": "found", "label": "찾은 사람", "format": "text" },
+              { "key": "fireRecognitionScore", "label": "화재 인식 점수", "format": "score" },
+              { "key": "communicationBytes", "label": "통신량", "format": "bytes" },
+              { "key": "collisions", "label": "접촉", "format": "number" },
+              { "key": "reproduction", "label": "재현", "format": "status" },
+              { "key": "gradedAt", "label": "채점 날짜", "format": "text" }
+            ]
+          }
+        }
       ]
     },
     {
       "id": "scenario-03", "name": "오더 피킹", "description": "창고에서 주문 상품을 집어 옮깁니다.", "tone": "violet",
       "tasks": [
-        { "id": "task-06", "name": "지도 제작", "status": "coming-soon" },
-        { "id": "task-07", "name": "오더 피킹", "status": "coming-soon" }
+        {
+          "id": "task-06", "name": "지도 제작", "status": "active",
+          "download": { 
+            "asset": "scenario-03-task-06.zip" 
+          },
+          "leaderboard": {
+            "title": "오더 피킹 지도 제작",
+            "description": "응시 점수 중앙값을 기준으로 정렬합니다.",
+            "columns": [
+              { "key": "formula", "label": "공식", "format": "number" },
+              { "key": "team", "label": "팀", "format": "text" },
+              { "key": "score", "label": "응시 점수", "format": "score" },
+              { "key": "taskScore", "label": "과제 점수", "format": "score" },
+              { "key": "runs", "label": "완주", "format": "text" },
+              { "key": "exploration", "label": "탐사율", "format": "percent" },
+              { "key": "communicationBytes", "label": "통신량", "format": "bytes" },
+              { "key": "collisions", "label": "접촉", "format": "number" },
+              { "key": "reproduction", "label": "재현", "format": "status" },
+              { "key": "gradedAt", "label": "채점 날짜", "format": "text" }
+            ]
+          }
+        },
+        {
+          "id": "task-07", "name": "오더 피킹", "status": "active",
+          "download": { 
+            "asset": "scenario-03-task-07.zip" 
+          },
+          "leaderboard": {
+            "title": "오더 피킹",
+            "description": "잠정 순위는 응시 점수 평균을 기준으로 정렬합니다.",
+            "columns": [
+              { "key": "team", "label": "팀", "format": "text" },
+              { "key": "score", "label": "응시 점수", "format": "score" },
+              { "key": "taskScore", "label": "과제 점수", "format": "score" },
+              { "key": "runs", "label": "끝낸 회차", "format": "text" },
+              { "key": "endTime", "label": "끝 시각", "format": "seconds" },
+              { "key": "communicationBytes", "label": "통신량", "format": "bytes" },
+              { "key": "collisions", "label": "접촉", "format": "number" },
+              { "key": "reproduction", "label": "재현", "format": "status" },
+              { "key": "gradedAt", "label": "채점 날짜", "format": "text" }
+            ]
+          }
+        }
       ]
     }
   ]
