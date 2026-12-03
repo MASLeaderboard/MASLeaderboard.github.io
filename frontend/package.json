@@ -8,8 +8,6 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "vue-tsc --noEmit",
-    "test:release-results": "node --test scripts/release-results.test.mjs",
-    "test:release-integration": "node --test scripts/release-results.integration.test.mjs",
     "build": "npm run typecheck && vite build",
     "deploy": "gh-pages -d dist",
     "preview": "vite preview --host 0.0.0.0"
