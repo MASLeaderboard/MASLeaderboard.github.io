@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useChallengeStore } from '../stores/challenge'
 import AppIcon from '../components/ui/AppIcon.vue'
 
@@ -10,8 +10,10 @@ const unavailableDownload = ref<{
   scenario: string
   task: string
   asset: string
-  checkFailed: boolean
+  reason: 'missing' | 'check-failed' | 'unconfigured'
 } | null>(null)
+const confirmDownload = ref<HTMLButtonElement | null>(null)
+let downloadTrigger: HTMLElement | null = null
 const releaseRepository = import.meta.env.VITE_GITHUB_RELEASE_REPOSITORY
 const releaseTag = import.meta.env.VITE_GITHUB_RELEASE_TAG
 const useLatestRelease = releaseTag === 'latest'
@@ -33,8 +35,49 @@ const releaseApiUrl = releaseRepository && releaseTag
     : `https://api.github.com/repos/${releaseRepository}/releases/tags/${encodeURIComponent(releaseTag)}`
   : ''
 
-const downloadAsset = async (scenarioName: string, taskName: string, asset: string) => {
-  if (!releaseApiUrl || checkingAsset.value) return
+const downloadNotice = computed(() => {
+  switch (unavailableDownload.value?.reason) {
+    case 'check-failed':
+      return { title: '파일 상태를 확인할 수 없습니다.', description: '잠시 후 다시 시도하거나 릴리즈에서 파일 상태를 확인해 주세요.' }
+    case 'unconfigured':
+      return { title: '다운로드 링크가 준비되지 않았습니다.', description: '릴리즈가 연결되면 여기에서 ZIP을 다운로드할 수 있습니다.' }
+    default:
+      return { title: '아직 자료가 준비되지 않았습니다.', description: '릴리즈에 ZIP 파일이 올라오면 바로 다운로드할 수 있습니다.' }
+  }
+})
+
+function showDownloadNotice(scenario: string, task: string, asset: string, reason: NonNullable<typeof unavailableDownload.value>['reason']) {
+  unavailableDownload.value = { scenario, task, asset, reason }
+  void nextTick(() => confirmDownload.value?.focus())
+}
+
+function closeDownloadNotice() {
+  unavailableDownload.value = null
+  downloadTrigger?.focus()
+  downloadTrigger = null
+}
+
+function cycleNoticeFocus(event: KeyboardEvent) {
+  const dialog = event.currentTarget as HTMLElement
+  const controls = [...dialog.querySelectorAll<HTMLElement>('button, a[href]')]
+  const first = controls[0]
+  const last = controls.at(-1)
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault()
+    last?.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first?.focus()
+  }
+}
+
+const downloadAsset = async (scenarioName: string, taskName: string, asset: string, event: MouseEvent) => {
+  if (checkingAsset.value) return
+  downloadTrigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
+  if (!releaseApiUrl) {
+    showDownloadNotice(scenarioName, taskName, asset, 'unconfigured')
+    return
+  }
   checkingAsset.value = asset
   try {
     releaseAssetsRequest ??= fetch(releaseApiUrl, {
@@ -49,20 +92,11 @@ const downloadAsset = async (scenarioName: string, taskName: string, asset: stri
       window.location.assign(releaseDownloadUrl(asset))
       return
     }
-    unavailableDownload.value = {
-      scenario: scenarioName,
-      task: taskName,
-      asset,
-      checkFailed: false,
-    }
+    releaseAssetsRequest = null
+    showDownloadNotice(scenarioName, taskName, asset, 'missing')
   } catch {
     releaseAssetsRequest = null
-    unavailableDownload.value = {
-      scenario: scenarioName,
-      task: taskName,
-      asset,
-      checkFailed: true,
-    }
+    showDownloadNotice(scenarioName, taskName, asset, 'check-failed')
   } finally {
     checkingAsset.value = ''
   }
@@ -135,19 +169,21 @@ const scenarios = computed(() => store.scenarios.map((scenario) => ({
         <p>{{ scenario.tasks.length }}개 태스크</p>
         <div class="task-list">
           <template v-for="task in scenario.tasks" :key="task.id">
-            <div v-if="task.download?.asset && releasePageUrl" class="download-task-row">
-              <a
-                :href="releaseDownloadUrl(task.download.asset)"
+            <div v-if="task.download?.asset" class="download-task-row">
+              <component
+                :is="releasePageUrl ? 'a' : 'button'"
+                :href="releasePageUrl ? releaseDownloadUrl(task.download.asset) : undefined"
+                :type="releasePageUrl ? undefined : 'button'"
                 class="download-task-link"
                 :aria-busy="checkingAsset === task.download.asset"
-                @click.prevent="downloadAsset(scenario.name, task.name, task.download.asset)"
+                @click.prevent="downloadAsset(scenario.name, task.name, task.download.asset, $event)"
               >
                 <span>
                   <b>{{ task.name }}</b>
                   <small>{{ checkingAsset === task.download.asset ? '파일 확인 중…' : 'ZIP 다운로드' }}</small>
                 </span>
                 <AppIcon name="chevron" />
-              </a>
+              </component>
             </div>
             <RouterLink
               v-else
@@ -175,36 +211,34 @@ const scenarios = computed(() => store.scenarios.map((scenario) => ({
         v-if="unavailableDownload"
         class="modal-backdrop"
         role="presentation"
-        @click.self="unavailableDownload = null"
+        @click.self="closeDownloadNotice"
+        @keydown.esc.stop="closeDownloadNotice"
       >
-        <section class="download-modal" role="dialog" aria-modal="true" aria-labelledby="download-modal-title">
-          <button class="modal-close" type="button" aria-label="닫기" @click="unavailableDownload = null">
+        <section class="download-modal" role="dialog" aria-modal="true"
+          aria-labelledby="download-modal-title" aria-describedby="download-modal-description"
+          @keydown.tab="cycleNoticeFocus">
+          <!-- <button class="modal-close" type="button" aria-label="닫기" @click="closeDownloadNotice">
             <span aria-hidden="true">×</span>
-          </button>
+          </button> -->
           <div class="download-modal-icon" aria-hidden="true">
             <AppIcon name="file" />
           </div>
-          <span class="download-modal-label">자료 다운로드</span>
           <h2 id="download-modal-title">
-            <strong>{{ unavailableDownload.checkFailed ? '파일 상태를 확인할 수 없습니다.' : '아직 자료가 준비되지 않았습니다.' }}</strong>
+            <strong>{{ downloadNotice.title }}</strong>
           </h2>
-          <p class="download-modal-context">
-            {{ unavailableDownload.scenario }} · {{ unavailableDownload.task }}
+          <p id="download-modal-description" class="download-modal-description">
+            {{ downloadNotice.description }}
           </p>
-          <p class="download-modal-description">
-            <template v-if="unavailableDownload.checkFailed">
-              잠시 후 다시 시도하거나<br />GitHub 릴리즈 페이지에서 파일 상태를 확인해 주세요.
-            </template>
-            <template v-else>
-              담당자가 ZIP 파일을 릴리즈에 업로드하면<br />바로 다운로드할 수 있습니다.
-            </template>
-          </p>
-          <div class="download-file-chip">
-            <AppIcon name="file" />
-            <code>{{ unavailableDownload.asset }}</code>
+          <div class="download-file-details">
+            <p class="download-modal-context">{{ unavailableDownload.scenario }} · {{ unavailableDownload.task }}</p>
+            <div class="download-file-name">
+              <AppIcon name="file" />
+              <code>{{ unavailableDownload.asset }}</code>
+            </div>
           </div>
-          <div class="download-modal-actions">
+          <div class="download-modal-actions" :class="{ 'has-release': releasePageUrl }">
             <a
+              v-if="releasePageUrl"
               :href="releasePageUrl"
               target="_blank"
               rel="noopener noreferrer"
@@ -212,7 +246,7 @@ const scenarios = computed(() => store.scenarios.map((scenario) => ({
             >
               릴리즈 확인
             </a>
-            <button class="download-modal-button primary" type="button" @click="unavailableDownload = null">
+            <button ref="confirmDownload" class="download-modal-button primary" type="button" @click="closeDownloadNotice">
               확인
             </button>
           </div>

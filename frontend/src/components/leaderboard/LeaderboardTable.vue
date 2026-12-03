@@ -92,7 +92,7 @@ function formatColumn(value: MetricValue, column: LeaderboardColumn) {
           <template v-else>{{ formatColumn(raw(row, column.key), column) }}</template>
         </td>
       </tr>
-      <tr v-if="config.baseline" class="baseline-row">
+        <tr v-if="rows.length && config.baseline" class="baseline-row">
         <td class="cell-rank">참고</td>
         <td v-for="column in config.columns" :key="column.key" :class="[`cell-${column.format}`, { 'team-cell': column.key === 'team', 'cell-official': column.key === 'formula' }]">
           <template v-if="column.key === 'team'">
@@ -103,7 +103,7 @@ function formatColumn(value: MetricValue, column: LeaderboardColumn) {
           </td>
         </tr>
         <tr v-if="rows.length === 0">
-          <td :colspan="config.columns.length + 1">아직 반영할 완료 결과가 없습니다.</td>
+          <td :colspan="config.columns.length + 1">아직 등록된 순위가 없습니다.</td>
         </tr>
       </tbody>
     </table>

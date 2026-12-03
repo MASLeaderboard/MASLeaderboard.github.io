@@ -42,7 +42,7 @@ export const useChallengeStore = defineStore('challenge', () => {
   const loading = ref(false)
   const error = ref('')
   const warnings = ref<string[]>([])
-  const workbookPreview = ref<{ fileName: string; snapshot: ResultsSnapshot; warnings: WorkbookIssue[] } | null>(null)
+  const workbookPreview = ref<{ fileName: string; fileSize: number; snapshot: ResultsSnapshot; warnings: WorkbookIssue[] } | null>(null)
 
   async function readJson(path: string, optional = false) {
     const response = await fetch(`${import.meta.env.BASE_URL}data/${path}?v=${Date.now()}`, {
@@ -59,8 +59,16 @@ export const useChallengeStore = defineStore('challenge', () => {
     const snapshot = await readJson('results.json', true)
     if (snapshot === undefined) {
       const [teamData, boardData, attemptData] = await Promise.all([
-        readJson('teams.json'), readJson('leaderboard.json'), readJson('attempts.json'),
+        readJson('teams.json', true), readJson('leaderboard.json', true), readJson('attempts.json', true),
       ])
+      if (teamData === undefined && boardData === undefined && attemptData === undefined) {
+        return {
+          teamData: { teams: [] },
+          boardData: { results: [], updatedAt: null },
+          attemptData: { attempts: [] },
+          legacy: false,
+        }
+      }
       return { teamData, boardData, attemptData, legacy: true }
     }
     if (!isObject(snapshot) || (snapshot.schemaVersion !== 1 && snapshot.schemaVersion !== 2) || !isText(snapshot.updatedAt)

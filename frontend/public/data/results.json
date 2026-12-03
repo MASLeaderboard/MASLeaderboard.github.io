@@ -1,36 +1,36 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-02T03:00:28.524Z",
+  "updatedAt": "2026-12-03T04:52:28.212Z",
   "teams": [
     {
-      "teamId": "team-007",
+      "teamId": "team-001",
       "teamName": "테슬라"
     },
     {
-      "teamId": "team-008",
+      "teamId": "team-002",
       "teamName": "시스템"
     },
     {
-      "teamId": "team-001",
+      "teamId": "team-003",
       "teamName": "삼성"
     },
     {
-      "teamId": "team-002",
+      "teamId": "team-004",
       "teamName": "라이온즈"
     },
     {
-      "teamId": "team-003",
+      "teamId": "team-005",
       "teamName": "파이팅"
     },
     {
-      "teamId": "team-004",
+      "teamId": "team-006",
       "teamName": "우승"
     }
   ],
   "leaderboard": [
     {
-      "submissionId": "team-007-scenario-01-task-01-1",
-      "teamId": "team-007",
+      "submissionId": "team-001-scenario-01-task-01-1",
+      "teamId": "team-001",
       "scenarioId": "scenario-01",
       "taskId": "task-01",
       "submittedAt": "2026-11-27T15:00:02+09:00",
@@ -47,12 +47,12 @@
         "collisions": 9,
         "communication": 0.64,
         "communicationBytes": 420000,
-        "reproduction": "재현 확인"
+        "reproduction": "재현 됨"
       }
     },
     {
-      "submissionId": "team-008-scenario-01-task-02-1",
-      "teamId": "team-008",
+      "submissionId": "team-002-scenario-01-task-02-1",
+      "teamId": "team-002",
       "scenarioId": "scenario-01",
       "taskId": "task-02",
       "submittedAt": "2026-11-27T15:00:02+09:00",
@@ -71,8 +71,8 @@
       }
     },
     {
-      "submissionId": "team-001-scenario-02-task-03-1",
-      "teamId": "team-001",
+      "submissionId": "team-003-scenario-02-task-03-1",
+      "teamId": "team-003",
       "scenarioId": "scenario-02",
       "taskId": "task-03",
       "submittedAt": "2026-11-27T15:00:02+09:00",
@@ -92,8 +92,8 @@
       }
     },
     {
-      "submissionId": "team-002-scenario-02-task-04-1",
-      "teamId": "team-002",
+      "submissionId": "team-004-scenario-02-task-04-1",
+      "teamId": "team-004",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
       "score": 85.6,
@@ -107,8 +107,8 @@
       }
     },
     {
-      "submissionId": "team-008-scenario-01-task-01-1",
-      "teamId": "team-008",
+      "submissionId": "team-002-scenario-01-task-01-1",
+      "teamId": "team-002",
       "scenarioId": "scenario-01",
       "taskId": "task-01",
       "submittedAt": "2026-11-30T13:40:00+09:00",
@@ -125,12 +125,12 @@
         "collisions": 12,
         "communication": 0.48,
         "communicationBytes": 1100000,
-        "reproduction": "재현 확인"
+        "reproduction": "재현 됨"
       }
     },
     {
-      "submissionId": "team-001-scenario-01-task-01-1",
-      "teamId": "team-001",
+      "submissionId": "team-003-scenario-01-task-01-1",
+      "teamId": "team-003",
       "scenarioId": "scenario-01",
       "taskId": "task-01",
       "submittedAt": "2026-11-30T13:42:25+09:00",
@@ -151,8 +151,8 @@
       }
     },
     {
-      "submissionId": "team-002-scenario-01-task-01-1",
-      "teamId": "team-002",
+      "submissionId": "team-004-scenario-01-task-01-1",
+      "teamId": "team-004",
       "scenarioId": "scenario-01",
       "taskId": "task-01",
       "submittedAt": "2026-11-30T13:44:25+09:00",
@@ -173,8 +173,8 @@
       }
     },
     {
-      "submissionId": "team-001-scenario-01-task-02-1",
-      "teamId": "team-001",
+      "submissionId": "team-003-scenario-01-task-02-1",
+      "teamId": "team-003",
       "scenarioId": "scenario-01",
       "taskId": "task-02",
       "submittedAt": "2026-11-30T13:55:25+09:00",
@@ -189,12 +189,12 @@
         "collisions": 6,
         "communication": 0.31,
         "communicationBytes": 210000,
-        "reproduction": "재현 확인"
+        "reproduction": "재현 됨"
       }
     },
     {
-      "submissionId": "team-002-scenario-01-task-02-1",
-      "teamId": "team-002",
+      "submissionId": "team-004-scenario-01-task-02-1",
+      "teamId": "team-004",
       "scenarioId": "scenario-01",
       "taskId": "task-02",
       "submittedAt": "2026-11-30T14:04:25+09:00",
@@ -213,8 +213,8 @@
       }
     },
     {
-      "submissionId": "team-002-scenario-02-task-03-1",
-      "teamId": "team-002",
+      "submissionId": "team-004-scenario-02-task-03-1",
+      "teamId": "team-004",
       "scenarioId": "scenario-02",
       "taskId": "task-03",
       "submittedAt": "2026-11-30T14:08:12+09:00",
@@ -234,8 +234,8 @@
       }
     },
     {
-      "submissionId": "team-003-scenario-01-task-01-1",
-      "teamId": "team-003",
+      "submissionId": "team-005-scenario-01-task-01-1",
+      "teamId": "team-005",
       "scenarioId": "scenario-01",
       "taskId": "task-01",
       "submittedAt": "2026-11-30T14:20:12+09:00",
@@ -256,8 +256,8 @@
       }
     },
     {
-      "submissionId": "team-003-scenario-02-task-04-1",
-      "teamId": "team-003",
+      "submissionId": "team-005-scenario-02-task-04-1",
+      "teamId": "team-005",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
       "score": 85,
@@ -271,8 +271,8 @@
       }
     },
     {
-      "submissionId": "team-004-scenario-02-task-04-1",
-      "teamId": "team-004",
+      "submissionId": "team-006-scenario-02-task-04-1",
+      "teamId": "team-006",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
       "score": 81.8,
@@ -286,8 +286,8 @@
       }
     },
     {
-      "submissionId": "team-007-scenario-02-task-05-1",
-      "teamId": "team-007",
+      "submissionId": "team-001-scenario-02-task-05-1",
+      "teamId": "team-001",
       "scenarioId": "scenario-02",
       "taskId": "task-05",
       "gradedAt": "2026-12-01T16:21:12+09:00",
@@ -298,13 +298,13 @@
         "taskScore": 0.702,
         "collisions": 0,
         "communicationBytes": 343296,
-        "reproduction": "재현 확인",
+        "reproduction": "재현 됨",
         "fireRecognitionScore": 0.859
       }
     },
     {
-      "submissionId": "team-008-scenario-02-task-05-1",
-      "teamId": "team-008",
+      "submissionId": "team-002-scenario-02-task-05-1",
+      "teamId": "team-002",
       "scenarioId": "scenario-02",
       "taskId": "task-05",
       "gradedAt": "2026-12-01T16:31:12+09:00",
@@ -320,8 +320,8 @@
       }
     },
     {
-      "submissionId": "team-007-scenario-03-task-06-1",
-      "teamId": "team-007",
+      "submissionId": "team-001-scenario-03-task-06-1",
+      "teamId": "team-001",
       "scenarioId": "scenario-03",
       "taskId": "task-06",
       "gradedAt": "2026-12-01T16:39:12+09:00",
@@ -333,12 +333,12 @@
         "exploration": 99.9,
         "collisions": 4,
         "communicationBytes": 30547968,
-        "reproduction": "재현 확인"
+        "reproduction": "재현 됨"
       }
     },
     {
-      "submissionId": "team-008-scenario-03-task-06-1",
-      "teamId": "team-008",
+      "submissionId": "team-002-scenario-03-task-06-1",
+      "teamId": "team-002",
       "scenarioId": "scenario-03",
       "taskId": "task-06",
       "gradedAt": "2026-12-01T16:39:52+09:00",
@@ -354,8 +354,8 @@
       }
     },
     {
-      "submissionId": "team-007-scenario-03-task-07-1",
-      "teamId": "team-007",
+      "submissionId": "team-001-scenario-03-task-07-1",
+      "teamId": "team-001",
       "scenarioId": "scenario-03",
       "taskId": "task-07",
       "gradedAt": "2026-12-01T16:42:12+09:00",
@@ -371,8 +371,8 @@
       }
     },
     {
-      "submissionId": "team-008-scenario-03-task-07-1",
-      "teamId": "team-008",
+      "submissionId": "team-002-scenario-03-task-07-1",
+      "teamId": "team-002",
       "scenarioId": "scenario-03",
       "taskId": "task-07",
       "gradedAt": "2026-12-01T16:43:12+09:00",
@@ -390,14 +390,14 @@
   ],
   "attempts": [
     {
-      "attemptId": "team-007-scenario-01-task-01-r01",
-      "teamId": "team-007",
+      "attemptId": "team-001-scenario-01-task-01-r01",
+      "teamId": "team-001",
       "scenarioId": "scenario-01",
       "taskId": "task-01",
       "round": 1,
       "completed": true,
       "submitTimeSeconds": 402,
-      "explorationRate": 97,
+      "explorationRate": 97.96,
       "consistencyRate": 95,
       "contacts": 1,
       "taskScore": 0.445,
@@ -410,8 +410,8 @@
       }
     },
     {
-      "attemptId": "team-007-scenario-01-task-01-r02",
-      "teamId": "team-007",
+      "attemptId": "team-001-scenario-01-task-01-r02",
+      "teamId": "team-001",
       "scenarioId": "scenario-01",
       "taskId": "task-01",
       "round": 2,
@@ -430,8 +430,8 @@
       }
     },
     {
-      "attemptId": "team-007-scenario-01-task-02-r01",
-      "teamId": "team-007",
+      "attemptId": "team-001-scenario-01-task-02-r01",
+      "teamId": "team-001",
       "scenarioId": "scenario-01",
       "taskId": "task-02",
       "round": 1,
@@ -450,8 +450,8 @@
       }
     },
     {
-      "attemptId": "team-007-scenario-01-task-02-r02",
-      "teamId": "team-007",
+      "attemptId": "team-001-scenario-01-task-02-r02",
+      "teamId": "team-001",
       "scenarioId": "scenario-01",
       "taskId": "task-02",
       "round": 2,
@@ -470,8 +470,8 @@
       }
     },
     {
-      "attemptId": "team-008-scenario-01-task-01-r01",
-      "teamId": "team-008",
+      "attemptId": "team-002-scenario-01-task-01-r01",
+      "teamId": "team-002",
       "scenarioId": "scenario-01",
       "taskId": "task-01",
       "round": 1,
@@ -490,8 +490,8 @@
       }
     },
     {
-      "attemptId": "team-008-scenario-01-task-01-r02",
-      "teamId": "team-008",
+      "attemptId": "team-002-scenario-01-task-01-r02",
+      "teamId": "team-002",
       "scenarioId": "scenario-01",
       "taskId": "task-01",
       "round": 2,
@@ -510,8 +510,8 @@
       }
     },
     {
-      "attemptId": "team-008-scenario-01-task-02-r01",
-      "teamId": "team-008",
+      "attemptId": "team-002-scenario-01-task-02-r01",
+      "teamId": "team-002",
       "scenarioId": "scenario-01",
       "taskId": "task-02",
       "round": 1,
@@ -530,8 +530,8 @@
       }
     },
     {
-      "attemptId": "team-008-scenario-01-task-02-r02",
-      "teamId": "team-008",
+      "attemptId": "team-002-scenario-01-task-02-r02",
+      "teamId": "team-002",
       "scenarioId": "scenario-01",
       "taskId": "task-02",
       "round": 2,
@@ -550,8 +550,8 @@
       }
     },
     {
-      "attemptId": "team-001-scenario-02-task-03-r01",
-      "teamId": "team-001",
+      "attemptId": "team-003-scenario-02-task-03-r01",
+      "teamId": "team-003",
       "scenarioId": "scenario-02",
       "taskId": "task-03",
       "round": 1,
@@ -570,8 +570,8 @@
       }
     },
     {
-      "attemptId": "team-001-scenario-02-task-03-r02",
-      "teamId": "team-001",
+      "attemptId": "team-003-scenario-02-task-03-r02",
+      "teamId": "team-003",
       "scenarioId": "scenario-02",
       "taskId": "task-03",
       "round": 2,
@@ -590,8 +590,8 @@
       }
     },
     {
-      "attemptId": "team-001-scenario-02-task-03-r03",
-      "teamId": "team-001",
+      "attemptId": "team-003-scenario-02-task-03-r03",
+      "teamId": "team-003",
       "scenarioId": "scenario-02",
       "taskId": "task-03",
       "round": 3,
@@ -610,8 +610,8 @@
       }
     },
     {
-      "attemptId": "team-001-scenario-02-task-03-r04",
-      "teamId": "team-001",
+      "attemptId": "team-003-scenario-02-task-03-r04",
+      "teamId": "team-003",
       "scenarioId": "scenario-02",
       "taskId": "task-03",
       "round": 4,
@@ -630,14 +630,14 @@
       }
     },
     {
-      "attemptId": "team-004-scenario-02-task-03-r01",
-      "teamId": "team-004",
+      "attemptId": "team-006-scenario-02-task-03-r01",
+      "teamId": "team-006",
       "scenarioId": "scenario-02",
       "taskId": "task-03",
       "round": 1,
       "completed": true,
       "submitTimeSeconds": 402,
-      "explorationRate": 97,
+      "explorationRate": 97.96,
       "consistencyRate": 95,
       "contacts": 1,
       "taskScore": 0.445,
@@ -650,8 +650,8 @@
       }
     },
     {
-      "attemptId": "team-004-scenario-02-task-03-r02",
-      "teamId": "team-004",
+      "attemptId": "team-006-scenario-02-task-03-r02",
+      "teamId": "team-006",
       "scenarioId": "scenario-02",
       "taskId": "task-03",
       "round": 2,
@@ -670,14 +670,14 @@
       }
     },
     {
-      "attemptId": "team-004-scenario-02-task-03-r03",
-      "teamId": "team-004",
+      "attemptId": "team-006-scenario-02-task-03-r03",
+      "teamId": "team-006",
       "scenarioId": "scenario-02",
       "taskId": "task-03",
       "round": 3,
       "completed": false,
       "submitTimeSeconds": 0,
-      "explorationRate": 91,
+      "explorationRate": 97.96,
       "consistencyRate": 93,
       "contacts": 2,
       "taskScore": 0,
@@ -690,14 +690,14 @@
       }
     },
     {
-      "attemptId": "team-004-scenario-02-task-03-r04",
-      "teamId": "team-004",
+      "attemptId": "team-006-scenario-02-task-03-r04",
+      "teamId": "team-006",
       "scenarioId": "scenario-02",
       "taskId": "task-03",
       "round": 4,
       "completed": true,
       "submitTimeSeconds": 390,
-      "explorationRate": 98,
+      "explorationRate": 97.96,
       "consistencyRate": 95,
       "contacts": 2,
       "taskScore": 0.373,
@@ -710,8 +710,8 @@
       }
     },
     {
-      "attemptId": "team-003-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%201/m0.mp4",
-      "teamId": "team-003",
+      "attemptId": "team-005-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%201/m0.mp4",
+      "teamId": "team-005",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
       "round": null,
@@ -735,8 +735,8 @@
       }
     },
     {
-      "attemptId": "team-003-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%201/m1.mp4",
-      "teamId": "team-003",
+      "attemptId": "team-005-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%201/m1.mp4",
+      "teamId": "team-005",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
       "round": null,
@@ -760,8 +760,8 @@
       }
     },
     {
-      "attemptId": "team-003-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%201/m2.mp4",
-      "teamId": "team-003",
+      "attemptId": "team-005-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%201/m2.mp4",
+      "teamId": "team-005",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
       "round": null,
@@ -785,8 +785,8 @@
       }
     },
     {
-      "attemptId": "team-003-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%202/m3.mp4",
-      "teamId": "team-003",
+      "attemptId": "team-005-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%202/m3.mp4",
+      "teamId": "team-005",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
       "round": null,
@@ -810,14 +810,14 @@
       }
     },
     {
-      "attemptId": "team-002-scenario-02-task-03-r01",
-      "teamId": "team-002",
+      "attemptId": "team-004-scenario-02-task-03-r01",
+      "teamId": "team-004",
       "scenarioId": "scenario-02",
       "taskId": "task-03",
       "round": 1,
       "completed": true,
       "submitTimeSeconds": 402,
-      "explorationRate": 97,
+      "explorationRate": 97.96,
       "consistencyRate": 95,
       "contacts": 1,
       "taskScore": 0.445,
@@ -830,14 +830,14 @@
       }
     },
     {
-      "attemptId": "team-002-scenario-02-task-03-r02",
-      "teamId": "team-002",
+      "attemptId": "team-004-scenario-02-task-03-r02",
+      "teamId": "team-004",
       "scenarioId": "scenario-02",
       "taskId": "task-03",
       "round": 2,
       "completed": true,
       "submitTimeSeconds": 455,
-      "explorationRate": 96,
+      "explorationRate": 97.96,
       "consistencyRate": 94,
       "contacts": 0,
       "taskScore": 0.506,
@@ -850,8 +850,8 @@
       }
     },
     {
-      "attemptId": "team-002-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%201/m2.mp4",
-      "teamId": "team-002",
+      "attemptId": "team-004-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%201/m2.mp4",
+      "teamId": "team-004",
       "scenarioId": "scenario-02",
       "taskId": "task-04",
       "round": null,
@@ -875,8 +875,33 @@
       }
     },
     {
-      "attemptId": "team-007-scenario-02-task-05-r01",
-      "teamId": "team-007",
+      "attemptId": "team-006-scenario-02-task-04-video-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4%202/m3.mp4",
+      "teamId": "team-006",
+      "scenarioId": "scenario-02",
+      "taskId": "task-04",
+      "round": null,
+      "completed": null,
+      "submitTimeSeconds": null,
+      "explorationRate": null,
+      "consistencyRate": null,
+      "contacts": null,
+      "taskScore": null,
+      "communicationSavings": null,
+      "finalScore": null,
+      "measurementStatus": "",
+      "metrics": {
+        "videoScenario": "시나리오 2",
+        "robotView": "m3.mp4",
+        "accuracy": 93,
+        "consistency": 23,
+        "aesthetics": 45,
+        "generationSpeed": "32",
+        "evaluationStatus": "미제공"
+      }
+    },
+    {
+      "attemptId": "team-001-scenario-02-task-05-r01",
+      "teamId": "team-001",
       "scenarioId": "scenario-02",
       "taskId": "task-05",
       "round": 1,
@@ -899,8 +924,8 @@
       }
     },
     {
-      "attemptId": "team-007-scenario-03-task-06-r02",
-      "teamId": "team-007",
+      "attemptId": "team-001-scenario-03-task-06-r02",
+      "teamId": "team-001",
       "scenarioId": "scenario-03",
       "taskId": "task-06",
       "round": 2,
@@ -919,8 +944,8 @@
       }
     },
     {
-      "attemptId": "team-007-scenario-03-task-07-r01-a1",
-      "teamId": "team-007",
+      "attemptId": "team-001-scenario-03-task-07-r01-a1",
+      "teamId": "team-001",
       "scenarioId": "scenario-03",
       "taskId": "task-07",
       "round": 1,
