@@ -40,10 +40,9 @@ GitHub Pages에서 직접 접속하거나 새로고침해도 404가 발생하지
 ├─ .github/workflows/deploy-pages.yml  # Pages 빌드·배포
 ├─ frontend/
 │  ├─ public/data/                     # 운영 데이터(JSON)
-│  │  ├─ teams.json
-│  │  ├─ tasks.json
-│  │  ├─ leaderboard.json
-│  │  └─ attempts.json
+│  │  ├─ tasks.json                    # 시나리오·태스크 설정
+│  │  └─ results.json                  # 배포 시 Release에서 생성 (로컬에서는 선택 사항)
+│  ├─ scripts/                        # 결과 다운로드·검증 및 테스트
 │  └─ src/
 │     ├─ components/                   # 레이아웃·리더보드·공통 UI
 │     ├─ router/                       # 해시 라우팅
@@ -103,9 +102,18 @@ Release 관련 변수가 없으면 Data 화면의 릴리즈 바로가기와 ZIP 
 
 1. `리더보드_응시상세_입력양식_v2.xlsx`의 `팀목록`, `리더보드`, `응시상세` 시트를 작성합니다. 결과는 파일에 입력한 전체 목록으로 교체되므로 계속 공개할 이전 결과도 포함합니다.
 2. 사이트의 **엑셀 업로드**에서 파일을 선택합니다. 검증 오류는 시트, 행, 항목별로 표시됩니다. 두 미리보기 화면에서 결과를 확인합니다.
-3. **results.json 다운로드**를 누르고, 저장소의 `frontend/public/data/results.json`으로 추가하거나 교체하는 PR을 올립니다. 기본 브랜치에 병합되면 기존 Pages 워크플로가 사이트에 반영합니다.
+3. **results.json 다운로드**를 누릅니다.
+4. 저장소의 **Releases → Draft a new release**에서 `results-2026-12-03-01`처럼 `results-`로 시작하는 새 태그를 만듭니다.
+5. 파일명을 정확히 `results.json`으로 유지해 첨부하고, **This is a pre-release**는 선택하지 않은 채 **Publish release**를 누릅니다. 파일은 게시 전에 첨부해야 합니다.
+6. **Actions → Deploy GitHub Pages**의 성공 여부를 확인합니다. 성공하면 사이트를 새로고침합니다. PR, 머지, 별도 토큰 또는 결과용 환경 변수 등록은 필요하지 않습니다. Release 게시에는 저장소 Write 이상 권한이 필요합니다.
 
-엑셀은 브라우저 내에서 처리되며, 미리보기는 페이지를 새로 열면 사라집니다. 변환은 현재 공개 데이터에서 이름이 같은 팀의 ID를 재사용합니다. 엑셀에서 이름을 변경한 팀은 새 팀으로 인식하므로, 기존 ID를 유지해야 하는 이름 변경은 PR에서 ID와 관련 참조를 확인합니다.
+결과용 Release는 **게시 시각(`published_at`)이 가장 최근인 정식 `results-*` Release**를 사용합니다. 태그 숫자 순서, JSON의 `updatedAt`, GitHub의 Latest 표시는 선택 기준이 아닙니다. 초안·사전 릴리스·다른 접두사의 자료 Release는 제외합니다. 일반 코드 push나 수동 배포도 최신 결과 Release를 다시 받아 검증하므로 저장소의 옛 결과로 되돌아가지 않습니다.
+
+Actions는 JSON 스키마(1·2), 날짜, 필수 값, 숫자와 지표 형식, 중복 ID, 팀·태스크 참조를 검사합니다. 점수의 실제 정확성은 운영자가 미리보기에서 확인해야 합니다. 최신 결과 Release에 파일이 없거나 검증·다운로드·빌드가 실패하면 배포를 중단해 기존 사이트를 유지합니다. 과거 Release나 저장소 파일로 자동 우회하지 않습니다. 실패한 실행의 로그를 확인한 뒤 수정 파일을 **새 `results-*` Release**로 게시하세요. 이미 게시한 Release의 첨부 파일만 변경하는 작업은 자동 배포를 시작하지 않습니다. 필요하면 Actions에서 **Run workflow**로 재실행할 수 있습니다.
+
+첫 결과 Release 전에는 저장소에 `results.json`이 있으면 검증 후 사용하고, 없으면 빈 결과로 배포합니다. 수정된 워크플로를 `main`에 반영한 뒤 첫 결과 Release를 게시하세요. Release 태그가 오래된 커밋을 가리켜도 사이트 소스와 `tasks.json`은 현재 `main`을 사용합니다. Release를 삭제하거나 사전 릴리스로 바꾸면 이후 배포의 선택 대상이 바뀌므로, 이력은 그대로 두고 정정 Release를 새로 게시하세요.
+
+엑셀은 브라우저 내에서 처리되며, 미리보기는 페이지를 새로 열면 사라집니다. 변환은 현재 공개 데이터에서 이름이 같은 팀의 ID를 재사용합니다. 엑셀에서 이름을 변경한 팀은 새 팀으로 인식하므로, 기존 ID를 유지해야 하는 이름 변경은 게시할 JSON에서 ID와 관련 참조를 확인합니다.
 
 다운로드 파일의 `schemaVersion`은 `2`입니다. 탐사율과 일치율은 퍼센트 포인트 숫자(예: `97`), 통신 절약은 소수 비율(예: `0.022`), 통신량은 바이트로 저장합니다. 응시상세의 제출·찾은 시각은 `submitTimeSeconds`에 저장합니다. Fire Edit은 회차 대신 시나리오와 로봇뷰를 사용하고, 오더 피킹은 같은 회차의 서로 다른 시도를 구분합니다. 값까지 같은 Fire Edit 중복 행은 검증 안내에 표시하고 한 번만 반영합니다.
 
@@ -164,7 +172,7 @@ Release 관련 변수가 없으면 Data 화면의 릴리즈 바로가기와 ZIP 
 3. `main` 브랜치에 `frontend/**` 또는 배포 workflow 변경을 push합니다.
 4. **Actions → Deploy GitHub Pages**에서 빌드와 배포 결과를 확인합니다.
 
-workflow는 Node.js 22에서 `npm ci`, 타입 검사, 프로덕션 빌드, Pages artifact 업로드와 배포를 순서대로 수행합니다. 기본 브랜치가 `main`이 아니라면 `.github/workflows/deploy-pages.yml`의 `branches`도 변경해야 합니다.
+workflow는 Node.js 22에서 결과 처리 테스트, 최신 결과 다운로드·검증, `npm ci`, 타입 검사, 프로덕션 빌드, Pages artifact 업로드와 배포를 수행합니다. 기본 브랜치가 `main`이 아니라면 `.github/workflows/deploy-pages.yml`의 `branches`와 checkout의 `ref`도 변경해야 합니다. `VITE_GITHUB_RELEASE_*` 변수는 ZIP 자료 다운로드용이며 결과 자동 배포에는 필요하지 않습니다. 자료 다운로드에 `latest`를 쓰면 결과 Release가 Latest가 될 수 있으므로, 자료용 고정 태그를 지정하세요.
 
 ```text
 JSON/코드 수정 → commit 및 push → GitHub Actions → GitHub Pages 반영

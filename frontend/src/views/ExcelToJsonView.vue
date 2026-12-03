@@ -19,7 +19,7 @@ const issuesBySheet = computed(() => {
   return groups
 })
 const visibleIssues = computed(() => activeSheet.value === null ? issues.value : issuesBySheet.value.get(activeSheet.value) ?? [])
-const publishPath = 'frontend/public/data/results.json'
+const publishPath = 'results.json'
 const copyStatus = ref<'copied' | 'failed' | null>(null)
 const preview = computed(() => store.workbookPreview)
 const fileDetails = computed(() => selectedFile.value ?? preview.value)
@@ -313,16 +313,17 @@ function downloadResults() {
       </div>
       <aside class="publish-callout" aria-labelledby="publish-heading">
         <h3 id="publish-heading">GitHub에서 결과 공개</h3>
-        <p>다운로드한 JSON으로 아래 파일을 교체하는 PR을 올려주세요.</p>
+        <p>GitHub Releases에서 results로 시작하는 새 태그를 만들고, 다운로드한 results.json을 첨부한 뒤 Publish release를 누르세요. 초안과 사전 릴리스는 배포되지 않습니다.</p>
         <div class="publish-path">
           <pre><code>{{ publishPath }}</code></pre>
           <button class="excel-button outline-button" type="button" @click="copyPublishPath">
-            경로 복사
+            파일명 복사
           </button>
         </div>
         <p v-if="copyStatus" class="copy-feedback" role="status">
-          {{ copyStatus === 'copied' ? '경로를 복사했어요.' : '경로를 선택해 직접 복사해 주세요.' }}
+          {{ copyStatus === 'copied' ? '파일명을 복사했어요.' : '파일명을 선택해 직접 복사해 주세요.' }}
         </p>
+        <p>Actions의 Deploy GitHub Pages가 검증 후 자동 배포합니다. 실패하면 기존 공개 결과가 유지됩니다.</p>
       </aside>
     </section>
   </div>
