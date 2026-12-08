@@ -1107,19 +1107,21 @@ h3 {
   font-weight: 700;
   background: #eef0f3;
 }
+.status-pill.정상,
 .status-pill.재현됨,
+.status-pill.재현-됨,
 .status-pill.active {
   background: #e7f7f1;
   color: #14815e;
+}
+.status-pill.재현-안-됨 {
+  background: #fff0ef;
+  color: #c34e45;
 }
 .status-pill.확인-중,
 .status-pill.pending {
   background: #fff4df;
   color: #9c6608;
-}
-.status-pill.재현-안-됨 {
-  background: #fff0ef;
-  color: #c34e45;
 }
 .status-pill.확인-못-함 {
   background: #f0f1f3;

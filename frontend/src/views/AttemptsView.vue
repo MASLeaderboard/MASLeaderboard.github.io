@@ -26,7 +26,8 @@ const activeTask = computed(
 )
 const teamRows = computed(
   () => activeScenario.value && activeTask.value
-    ? store.attemptsByTask(activeScenario.value.id, activeTask.value.id, preview.value?.snapshot) : []
+    ? store.attemptsByTask(activeScenario.value.id, activeTask.value.id, preview.value?.snapshot)
+      .map(team => ({ ...team, summaryAttempt: selectSummaryAttempt(team.attempts) })) : []
 )
 const selectedTeam = computed(() => teamRows.value.find((team) => team.teamId === expandedTeamId.value))
 const layout = computed(() => attemptLayout(activeTask.value?.id,
@@ -49,6 +50,15 @@ function selectScenario(id: string) {
 }
 function toggleTeam(teamId: string) {
   expandedTeamId.value = expandedTeamId.value === teamId ? null : teamId
+}
+function selectSummaryAttempt(attempts: AttemptResult[]) {
+  const normalAttempts = attempts.filter(attempt => attempt.measurementStatus === '정상')
+  const candidates = normalAttempts.length ? normalAttempts : attempts
+  // The store sorts attempts by round, so tied scores keep the earlier round.
+  return candidates.reduce<AttemptResult | undefined>((best, attempt) => {
+    if (!best || (attempt.finalScore ?? -Infinity) > (best.finalScore ?? -Infinity)) return attempt
+    return best
+  }, undefined)
 }
 function formatSubmittedTime(attempt?: AttemptResult) {
   if (attempt?.submitTimeSeconds != null) return `${attempt.submitTimeSeconds} s`
@@ -240,15 +250,15 @@ const detailColumns = computed<DetailColumn[]>(() => {
                       <b>{{ team.teamName }}</b>
                     </td>
                     <template v-if="!videoMode">
-                    <td>{{ team.attempts[0]?.round }}회차</td>
-                    <td v-if="showsResult">{{ formatResult(team.attempts[0]) }}</td>
-                    <td>{{ formatTime(team.attempts[0]) }}</td>
-                    <td class="cell-score">{{ formatScore(team.attempts[0]?.finalScore ?? null) }}</td>
-                    <td>
-                      <span class="status-pill" :class="String(team.attempts[0]?.measurementStatus ?? '').replaceAll(' ', '-')">
-                        {{ team.attempts[0]?.measurementStatus }}
-                      </span>
-                    </td>
+                      <td>{{ team.summaryAttempt?.round }}회차</td>
+                      <td v-if="showsResult">{{ formatResult(team.summaryAttempt) }}</td>
+                      <td>{{ formatTime(team.summaryAttempt) }}</td>
+                      <td class="cell-score">{{ formatScore(team.summaryAttempt?.finalScore ?? null) }}</td>
+                      <td>
+                        <span class="status-pill" :class="String(team.summaryAttempt?.measurementStatus ?? '').replaceAll(' ', '-')">
+                          {{ team.summaryAttempt?.measurementStatus }}
+                        </span>
+                      </td>
                     </template>
                     <td>{{ team.attempts.length }}{{ videoMode ? '개' : '건' }}
                       <span class="attempt-chevron">{{ expandedTeamId === team.teamId ? '▲' : '▼' }}</span>

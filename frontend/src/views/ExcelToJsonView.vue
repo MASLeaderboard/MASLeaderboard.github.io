@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import AppIcon from '../components/ui/AppIcon.vue'
+import MetricCard from '../components/overview/MetricCard.vue'
 import { useChallengeStore } from '../stores/challenge'
 import type { WorkbookIssue } from '../lib/resultsWorkbook'
 
@@ -20,7 +21,7 @@ const issuesBySheet = computed(() => {
 })
 const visibleIssues = computed(() => activeSheet.value === null ? issues.value : issuesBySheet.value.get(activeSheet.value) ?? [])
 const publishPath = 'frontend/public/data/results.json'
-const copyStatus = ref<'copied' | 'failed' | null>(null)
+const publishUrl = 'https://github.com/SUN-JJI/SUN-JJI.github.io/upload/main/frontend/public/data'
 const preview = computed(() => store.workbookPreview)
 const fileDetails = computed(() => selectedFile.value ?? preview.value)
 const fileName = computed(() => fileDetails.value?.fileName ?? '')
@@ -39,9 +40,9 @@ const templateUrl = `${import.meta.env.BASE_URL}templates/results-v2.xlsx`
 const counts = computed(() => {
   const snapshot = preview.value?.snapshot
   return snapshot ? [
-    { label: '팀', unit: '팀', icon: 'users', uploaded: snapshot.teams.length, published: store.teams.length },
-    { label: '리더보드', unit: '건', icon: 'trophy', uploaded: snapshot.leaderboard.length, published: store.results.length },
-    { label: '응시상세', unit: '건', icon: 'file', uploaded: snapshot.attempts.length, published: store.attempts.length },
+    { label: '팀', unit: '팀', icon: 'users', tone: 'blue', uploaded: snapshot.teams.length, published: store.teams.length },
+    { label: '리더보드', unit: '건', icon: 'trophy', tone: 'orange', uploaded: snapshot.leaderboard.length, published: store.results.length },
+    { label: '응시상세', unit: '건', icon: 'file', tone: 'violet', uploaded: snapshot.attempts.length, published: store.attempts.length },
   ] as const : []
 })
 const hasRemovals = computed(() => {
@@ -54,16 +55,6 @@ const hasRemovals = computed(() => {
 const previewQuery = { preview: 'excel' }
 
 watch(issues, () => { activeSheet.value = null })
-watch(preview, () => { copyStatus.value = null })
-
-async function copyPublishPath() {
-  try {
-    await navigator.clipboard.writeText(publishPath)
-    copyStatus.value = 'copied'
-  } catch {
-    copyStatus.value = 'failed'
-  }
-}
 
 function selectFile(event: Event) {
   const input = event.target as HTMLInputElement
@@ -173,7 +164,7 @@ function downloadResults() {
           </dl>
         </div>
       </details>
-      <a class="excel-button fill-button guide-download" :href="templateUrl" download="리더보드_응시상세_입력양식_v2.xlsx">
+      <a class="excel-button fill-button guide-download" :href="templateUrl" download="입력양식.xlsx">
         <AppIcon name="download" :size="16" /> 양식 다운로드
       </a>
     </div>
@@ -277,18 +268,17 @@ function downloadResults() {
           <p role="status">{{ preview.fileName }}</p>
         </div>
       </div>
-      <dl class="result-stats">
-        <div v-for="count in counts" :key="count.label">
-          <dt><AppIcon :name="count.icon" :size="16" /> {{ count.label }}</dt>
-          <dd>
-            <strong>{{ count.uploaded }}</strong> 
-            {{ count.unit }}
-            <small>현재 공개 {{ count.published }}{{ count.unit }}</small>
-          </dd>
-        </div>
-      </dl>
+      <div class="result-stats" role="group" aria-label="업로드 결과 요약">
+        <MetricCard v-for="count in counts" :key="count.label"
+          :label="count.label" :value="count.uploaded" :unit="count.unit" :tone="count.tone"
+          :hint="`현재 공개 ${count.published}${count.unit}`">
+          <AppIcon :name="count.icon" :size="28" />
+        </MetricCard>
+      </div>
       <div v-if="hasRemovals || preview.warnings.length" class="result-notes">
-        <p v-if="hasRemovals">기존 팀이 빠져 있거나 공개 중인 결과보다 건수가 적어요. 공개 전에 누락된 결과가 없는지 확인해 주세요.</p>
+        <p v-if="hasRemovals">
+          기존 팀이 빠져 있거나 공개 중인 결과보다 건수가 적어요. 공개 전에 누락된 결과가 없는지 확인해 주세요.
+        </p>
         <ul v-if="preview.warnings.length" aria-label="변환 안내">
           <li v-for="warning in preview.warnings" :key="`${warning.sheet}-${warning.row}-${warning.column}`">
             <strong>{{ warning.sheet }} {{ warning.row }}행 · {{ warning.column }}</strong> 
@@ -316,13 +306,10 @@ function downloadResults() {
         <p>다운로드한 JSON으로 아래 파일을 교체하는 PR을 올려주세요.</p>
         <div class="publish-path">
           <pre><code>{{ publishPath }}</code></pre>
-          <button class="excel-button outline-button" type="button" @click="copyPublishPath">
-            경로 복사
-          </button>
+          <a class="excel-button fill-button" :href="publishUrl" target="_blank" rel="noopener noreferrer" aria-label="GitHub 결과 업로드 페이지로 이동 (새 탭)">
+            경로 이동
+          </a>
         </div>
-        <p v-if="copyStatus" class="copy-feedback" role="status">
-          {{ copyStatus === 'copied' ? '경로를 복사했어요.' : '경로를 선택해 직접 복사해 주세요.' }}
-        </p>
       </aside>
     </section>
   </div>
@@ -356,8 +343,8 @@ function downloadResults() {
 }
 .excel-tile { 
   display: grid; 
-  width: 42px; 
-  height: 42px; 
+  width: 48px; 
+  height: 48px; 
   flex: none; 
   place-items: center; 
   border-radius: 9px; 
@@ -633,40 +620,32 @@ function downloadResults() {
 .result-stats { 
   display: grid; 
   grid-template-columns: repeat(3, minmax(0, 1fr)); 
-  gap: 10px; 
+  gap: 16px;
 }
-.result-stats > div { 
-  padding: 13px; 
-  border: 1px solid #edf0f4; 
-  border-radius: 9px; 
-  background: #f6f8fb; 
+.result-stats :deep(.metric-card) {
+  min-width: 0;
 }
-.result-stats dt { 
-  display: flex; 
-  
-  align-items: center; 
-  gap: 6px; 
-  color: #456084; 
-  font-size: 13px; 
-  font-weight: 700; 
+.result-stats :deep(.metric-icon) {
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
 }
-.result-stats dt svg { 
-  flex: none; 
+.result-stats :deep(.metric-card p) {
+  font-size: 15px;
+  line-height: 1.4;
 }
-.result-stats dd { 
-  margin: 3px 0 1px; 
-  color: var(--ink); 
-  font-size: 14px; 
+.result-stats :deep(.metric-card strong) {
+  font-size: 30px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
-.result-stats dd strong { 
-  font-size: 27px; 
-  font-weight: 800; 
-  font-variant-numeric: tabular-nums; 
-}
-.result-stats small { 
-  display: block; 
-  color: #59677d; 
-  font-size: 12px; 
+.result-stats :deep(.metric-card small) {
+  display: inline;
+  color: var(--muted);
+  font-weight:500;
+  font-size: 13px;
+  white-space: nowrap;
+  margin-left: 4px;
 }
 .result-notes { 
   padding: 11px 13px; 
@@ -727,7 +706,7 @@ function downloadResults() {
   white-space: pre-wrap; 
   overflow-wrap: anywhere; 
 }
-.publish-path button { 
+.publish-path .excel-button {
   flex: none; 
   min-height: 32px; 
   padding: 4px 8px; 
@@ -736,14 +715,12 @@ function downloadResults() {
 }
 
 @media (max-width: 520px) {
+  .result-stats { grid-template-columns: 1fr; gap: 10px; }
   .excel-card { padding: 15px; }
   .issue-table th, .issue-table td { padding: 7px 5px; }
   .issue-table :is(th, td):nth-child(3) { width: 25%; white-space: normal; }
   .sheet-badge { padding-inline: 4px; }
   .result-actions > .fill-button { width: 100%; }
-}
-@media (max-width: 390px) {
-  .result-stats > div { padding: 10px 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dropzone { transition: none; }

@@ -4,6 +4,7 @@
       label: string
       value: string | number
       hint: string
+      unit?: string
       tone?: 'blue' | 'orange' | 'violet' | 'green'
     }>(),
     {
@@ -20,8 +21,17 @@
     </div>
     <div>
       <p>{{ label }}</p>
-      <strong>{{ value }}</strong>
+      <strong>{{ value }}<span v-if="unit" class="metric-unit">{{ unit }}</span></strong>
       <small class="font-semibold">{{ hint }}</small>
     </div>
   </article>
 </template>
+
+<style scoped>
+  .metric-unit {
+    margin-left: 5px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+</style>

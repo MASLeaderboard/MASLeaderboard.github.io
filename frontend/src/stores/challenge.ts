@@ -43,11 +43,14 @@ export const useChallengeStore = defineStore('challenge', () => {
   const error = ref('')
   const warnings = ref<string[]>([])
   const workbookPreview = ref<{ fileName: string; fileSize: number; snapshot: ResultsSnapshot; warnings: WorkbookIssue[] } | null>(null)
+  let fetching = false
+  let hasLoaded = false
 
   async function readJson(path: string, optional = false) {
     const response = await fetch(`${import.meta.env.BASE_URL}data/${path}?v=${Date.now()}`, {
       cache: 'no-cache',
       headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(15_000),
     })
     if (optional && response.status === 404) return undefined
     if (!response.ok) 
@@ -84,10 +87,15 @@ export const useChallengeStore = defineStore('challenge', () => {
     }
   }
 
-  async function load() {
-    loading.value = true
-    error.value = ''
-    warnings.value = []
+  async function loadData(background = false) {
+    if (fetching) return
+    fetching = true
+    const quiet = background && hasLoaded
+    if (!quiet) {
+      loading.value = true
+      error.value = ''
+    }
+    const nextWarnings: string[] = []
     try {
       const [taskData, { teamData, boardData, attemptData, legacy }] = await Promise.all([
         readJson('tasks.json'), readPublishedResults(),
@@ -101,10 +109,10 @@ export const useChallengeStore = defineStore('challenge', () => {
       if (!isObject(attemptData) || !Array.isArray(attemptData.attempts))
         throw new Error('attempts.json 구조가 올바르지 않습니다.')
 
-      teams.value = teamData.teams.filter((item): item is Team =>
+      const nextTeams = teamData.teams.filter((item): item is Team =>
         isObject(item) && isText(item.teamId) && isText(item.teamName),
       )
-      scenarios.value = taskData.scenarios
+      const nextScenarios = taskData.scenarios
         .filter((item) => isObject(item) && isText(item.id) && isText(item.name) && Array.isArray(item.tasks))
         .map((item) => ({
           id: item.id as string,
@@ -125,16 +133,16 @@ export const useChallengeStore = defineStore('challenge', () => {
             })),
         }))
 
-      const teamIds = new Set(teams.value.map((team) => team.teamId))
-      const taskRefs = new Set(scenarios.value.flatMap((scenario) => scenario.tasks.map((task) => `${scenario.id}/${task.id}`)))
+      const teamIds = new Set(nextTeams.map((team) => team.teamId))
+      const taskRefs = new Set(nextScenarios.flatMap((scenario) => scenario.tasks.map((task) => `${scenario.id}/${task.id}`)))
       
-      results.value = boardData.results.filter((item, index): item is LeaderboardResult => {
+      const nextResults = boardData.results.filter((item, index): item is LeaderboardResult => {
         const valid = isObject(item) && isText(item.submissionId) && isText(item.teamId) &&
           isText(item.scenarioId) && isText(item.taskId) && typeof item.score === 'number' &&
           Number.isFinite(item.score) && ['COMPLETED', 'FAILED', 'PENDING'].includes(String(item.status)) &&
           isDate(item.submittedAt) && isDate(item.gradedAt) && (!('metrics' in item) || isObject(item.metrics)) && teamIds.has(item.teamId) &&
           taskRefs.has(`${item.scenarioId}/${item.taskId}`)
-        if (!valid) warnings.value.push(`결과 ${index + 1}번은 값 또는 참조가 잘못되어 제외했습니다.`)
+        if (!valid) nextWarnings.push(`결과 ${index + 1}번은 값 또는 참조가 잘못되어 제외했습니다.`)
         return valid
       }).map(item => {
         const metrics = isObject(item.metrics)
@@ -146,7 +154,7 @@ export const useChallengeStore = defineStore('challenge', () => {
         return { ...item, metrics }
       })
 
-      attempts.value = attemptData.attempts.filter((item, index): item is AttemptResult => {
+      const nextAttempts = attemptData.attempts.filter((item, index): item is AttemptResult => {
         const nullableNumber = (value: unknown) => value === null || (typeof value === 'number' && Number.isFinite(value))
         const video = !legacy && isObject(item) && item.taskId === 'task-04'
         const valid = isObject(item) && isText(item.attemptId) && isText(item.teamId) &&
@@ -162,19 +170,35 @@ export const useChallengeStore = defineStore('challenge', () => {
           (video ? typeof item.measurementStatus === 'string' : isText(item.measurementStatus)) &&
           (item.metrics === undefined || (isObject(item.metrics) && Object.values(item.metrics).every(isMetric))) &&
           teamIds.has(item.teamId) && taskRefs.has(`${item.scenarioId}/${item.taskId}`)
-        if (!valid) warnings.value.push(`응시 결과 ${index + 1}번은 값 또는 참조가 잘못되어 제외했습니다.`)
+        if (!valid) nextWarnings.push(`응시 결과 ${index + 1}번은 값 또는 참조가 잘못되어 제외했습니다.`)
         return valid
       }).map(item => legacy && item.communicationSavings !== null
         ? { ...item, communicationSavings: item.communicationSavings / 100 } : item)
       
-      updatedAt.value = boardData.updatedAt === null || isDate(boardData.updatedAt)
+      const nextUpdatedAt = boardData.updatedAt === null || isDate(boardData.updatedAt)
         ? boardData.updatedAt as string | null : null
-      if (boardData.updatedAt !== null && updatedAt.value === null) 
-        warnings.value.push('updatedAt 날짜가 잘못되어 표시하지 않습니다.')
+      if (boardData.updatedAt !== null && nextUpdatedAt === null)
+        nextWarnings.push('updatedAt 날짜가 잘못되어 표시하지 않습니다.')
+
+      // Publish a complete snapshot only after all responses have been parsed.
+      teams.value = nextTeams
+      scenarios.value = nextScenarios
+      results.value = nextResults
+      attempts.value = nextAttempts
+      updatedAt.value = nextUpdatedAt
+      warnings.value = nextWarnings
+      error.value = ''
+      hasLoaded = true
     } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '데이터를 불러오지 못했습니다.'
-    } finally { loading.value = false }
+      if (!quiet) error.value = cause instanceof Error ? cause.message : '데이터를 불러오지 못했습니다.'
+    } finally {
+      loading.value = false
+      fetching = false
+    }
   }
+
+  const load = () => loadData()
+  const refresh = () => loadData(true)
 
   const teamName = (id: string) => 
     teams.value.find((team) => team.teamId === id)?.teamName ?? `알 수 없는 팀 (${id})`
@@ -220,7 +244,7 @@ export const useChallengeStore = defineStore('challenge', () => {
   return { 
     teams, scenarios, results, attempts, updatedAt, 
     loading, error, warnings, workbookPreview,
-    load, ranked, attemptsByTask, scenarioById, taskById, 
+    load, refresh, ranked, attemptsByTask, scenarioById, taskById,
     completedCount 
   }
 })

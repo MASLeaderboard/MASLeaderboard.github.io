@@ -20,13 +20,13 @@ const scenarioIcon = (index: number) => index === 0 ? 'grid' as const : index ==
       <button class="table-action" @click="store.load">다시 시도</button>
     </p>
     <section class="metrics-grid grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-      <MetricCard label="참가 팀" :value="store.teams.length" hint="teams.json" tone="blue">
+      <MetricCard label="참가 팀" :value="store.teams.length" hint="총 참가 팀" tone="blue">
         <AppIcon name="users" :size="24" />
       </MetricCard>
-      <MetricCard label="완료 결과" :value="store.completedCount" hint="COMPLETED" tone="orange">
+      <MetricCard label="완료 결과" :value="store.completedCount" hint="정상 작동한 결과" tone="orange">
         <AppIcon name="trophy" :size="24" />
       </MetricCard>
-      <MetricCard label="시나리오" :value="store.scenarios.length" hint="tasks.json" tone="violet">
+      <MetricCard label="시나리오" :value="store.scenarios.length" hint="총 시나리오" tone="violet">
         <AppIcon name="grid" :size="24" />
       </MetricCard>
       <MetricCard label="전체 태스크" :value="store.scenarios.flatMap((item) => item.tasks).length" hint="공개 과제" tone="green">
