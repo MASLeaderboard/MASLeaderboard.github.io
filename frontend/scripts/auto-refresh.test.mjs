@@ -10,7 +10,7 @@ test('refresh applies complete published results, keeps preview, recovers and de
   try {
     const { useChallengeStore } = await server.ssrLoadModule('/src/stores/challenge.ts')
     const tasks = JSON.parse(await readFile(new URL('../public/data/tasks.json', import.meta.url)))
-    const original = JSON.parse(await readFile(new URL('../public/data/results.json', import.meta.url)))
+    const original = JSON.parse(await readFile(new URL('./fixtures/results.sample.json', import.meta.url)))
     let current = structuredClone(original)
     let fail = false
     let requests = 0
