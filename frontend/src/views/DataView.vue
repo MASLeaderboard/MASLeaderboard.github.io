@@ -140,6 +140,24 @@ const scenarios = computed(() => store.scenarios.map((scenario) => ({
         </button>
       </div>
     </div>
+    <section
+      aria-labelledby="simulator-setup-title"
+      class="flex flex-col items-start gap-3 rounded-xl border border-(--line) bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div class="flex flex-col gap-1.5">
+        <h2 id="simulator-setup-title" class="font-bold"><b>실행 환경 설치</b></h2>
+        <p class="mt-1 text-sm text-(--muted)">GitHub 설치 방법에 따라 환경을 설치해주세요.</p>
+      </div>
+      <a
+        href="https://github.com/mhpark-etri/Multi-Agent-Simulator#%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%8B%A4%ED%96%89-%ED%99%98%EA%B2%BD"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md text-sm font-bold text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+        aria-label="설치 가이드 (새 탭에서 열기)"
+      >
+        설치 가이드 바로가기 <span aria-hidden="true">↗</span>
+      </a>
+    </section>
     <div class="toolbar">
       <label class="search-box">
         <AppIcon name="search" />
@@ -217,9 +235,6 @@ const scenarios = computed(() => store.scenarios.map((scenario) => ({
         <section class="download-modal" role="dialog" aria-modal="true"
           aria-labelledby="download-modal-title" aria-describedby="download-modal-description"
           @keydown.tab="cycleNoticeFocus">
-          <!-- <button class="modal-close" type="button" aria-label="닫기" @click="closeDownloadNotice">
-            <span aria-hidden="true">×</span>
-          </button> -->
           <div class="download-modal-icon" aria-hidden="true">
             <AppIcon name="file" />
           </div>
