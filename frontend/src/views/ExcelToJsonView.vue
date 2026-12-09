@@ -21,7 +21,7 @@ const issuesBySheet = computed(() => {
 })
 const visibleIssues = computed(() => activeSheet.value === null ? issues.value : issuesBySheet.value.get(activeSheet.value) ?? [])
 const publishPath = 'frontend/public/data/results.json'
-const publishUrl = 'https://github.com/SUN-JJI/SUN-JJI.github.io/upload/main/frontend/public/data'
+const publishUrl = import.meta.env.VITE_GITHUB_UPLOAD
 const preview = computed(() => store.workbookPreview)
 const fileDetails = computed(() => selectedFile.value ?? preview.value)
 const fileName = computed(() => fileDetails.value?.fileName ?? '')

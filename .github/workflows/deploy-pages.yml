@@ -33,6 +33,7 @@ jobs:
           VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH }}
           VITE_GITHUB_RELEASE_REPOSITORY: ${{ vars.VITE_GITHUB_RELEASE_REPOSITORY }}
           VITE_GITHUB_RELEASE_TAG: ${{ vars.VITE_GITHUB_RELEASE_TAG }}
+          VITE_GITHUB_UPLOAD: ${{ vars.VITE_GITHUB_UPLOAD }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: frontend/dist
