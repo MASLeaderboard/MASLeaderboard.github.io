@@ -7,7 +7,9 @@ export interface StaticTask {
   id: string
   name: string
   status: 'active' | 'coming-soon'
+  submissionFolder?: string
   download?: {
+    readme?: string
     asset: string
   }
   leaderboard: TaskLeaderboard

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useChallengeStore } from '../stores/challenge'
 import AppIcon from '../components/ui/AppIcon.vue'
+import ScenarioIcon from '../components/ui/ScenarioIcon.vue'
 import MetricCard from '../components/overview/MetricCard.vue'
 const store = useChallengeStore()
-const scenarioIcon = (index: number) => index === 0 ? 'grid' as const : index === 1 ? 'spark' as const : 'database' as const
 </script>
 <template>
   <div class="page-stack flex flex-col gap-6">
@@ -50,7 +50,7 @@ const scenarioIcon = (index: number) => index === 0 ? 'grid' as const : index ==
             {{ String(index + 1).padStart(2, '0') }}
           </div>
           <span class="scenario-icon">
-            <AppIcon :name="scenarioIcon(index)" :size="24" />
+            <ScenarioIcon :scenario-id="scenario.id" :size="24" />
           </span>
           <h3><strong>{{ scenario.name }}</strong></h3>
           <p class="font-medium">{{ scenario.description }}</p>

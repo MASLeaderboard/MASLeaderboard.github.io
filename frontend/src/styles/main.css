@@ -442,11 +442,16 @@ h3 {
   color: var(--blue);
   position: relative;
 }
-.orange .scenario-icon {
+.file-tile.blue {
+  background: var(--blue-soft);
+}
+.orange .scenario-icon,
+.file-tile.orange {
   background: #fff0e8;
   color: var(--orange);
 }
-.violet .scenario-icon {
+.violet .scenario-icon,
+.file-tile.violet {
   background: #f1edff;
   color: var(--violet);
 }

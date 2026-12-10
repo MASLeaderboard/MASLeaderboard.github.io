@@ -121,16 +121,20 @@ export const useChallengeStore = defineStore('challenge', () => {
           tone: ['blue', 'orange', 'violet'].includes(String(item.tone))
             ? item.tone as StaticScenario['tone'] : 'blue',
           tasks: (item.tasks as unknown[]).filter((task) => isObject(task) && isText(task.id) && isText(task.name))
-            .map((task) => ({
-              id: (task as Record<string, unknown>).id as string,
-              name: (task as Record<string, unknown>).name as string,
-              status: (task as Record<string, unknown>).status === 'coming-soon' ? 'coming-soon' as const : 'active' as const,
-              ...(isObject((task as Record<string, unknown>).download) &&
-                isText(((task as Record<string, unknown>).download as Record<string, unknown>).asset)
-                ? { download: { asset: ((task as Record<string, unknown>).download as Record<string, unknown>).asset as string } }
-                : {}),
-              leaderboard: parseLeaderboard((task as Record<string, unknown>).leaderboard, item.name as string, (task as Record<string, unknown>).name as string),
-            })),
+            .map((value) => {
+              const task = value as Record<string, unknown>
+              const download = task.download
+              return {
+                id: task.id as string,
+                name: task.name as string,
+                status: task.status === 'coming-soon' ? 'coming-soon' as const : 'active' as const,
+                ...(isText(task.submissionFolder) ? { submissionFolder: task.submissionFolder } : {}),
+                ...(isObject(download) && isText(download.asset)
+                  ? { download: { asset: download.asset, ...(isText(download.readme) ? { readme: download.readme } : {}) } }
+                  : {}),
+                leaderboard: parseLeaderboard(task.leaderboard, item.name as string, task.name as string),
+              }
+            }),
         }))
 
       const teamIds = new Set(nextTeams.map((team) => team.teamId))

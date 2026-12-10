@@ -2,6 +2,7 @@
 import { computed, nextTick, ref } from 'vue'
 import { useChallengeStore } from '../stores/challenge'
 import AppIcon from '../components/ui/AppIcon.vue'
+import ScenarioIcon from '../components/ui/ScenarioIcon.vue'
 
 const store = useChallengeStore()
 const query = ref('')
@@ -13,6 +14,7 @@ const unavailableDownload = ref<{
   reason: 'missing' | 'check-failed' | 'unconfigured'
 } | null>(null)
 const confirmDownload = ref<HTMLButtonElement | null>(null)
+
 let downloadTrigger: HTMLElement | null = null
 const releaseRepository = import.meta.env.VITE_GITHUB_RELEASE_REPOSITORY
 const releaseTag = import.meta.env.VITE_GITHUB_RELEASE_TAG
@@ -175,33 +177,52 @@ const scenarios = computed(() => store.scenarios.map((scenario) => ({
     </section>
     <section v-else-if="scenarios.length" class="resource-grid grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       <article v-for="scenario in scenarios" :key="scenario.id" class="resource-card">
-        <div class="resource-top">
-          <span class="file-tile">
-            <AppIcon name="database" />
-          </span>
-          <span class="category-badge">
-            {{ scenario.id }}
-          </span>
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="file-tile shrink-0" :class="scenario.tone">
+              <ScenarioIcon :scenario-id="scenario.id" />
+            </span>
+            <div>
+              <h3 class="m-0!">{{ scenario.name }}</h3>
+              <p class="text-xs text-(--muted)">{{ scenario.tasks.length }}개 태스크</p>
+            </div>
+          </div>
+          <span class="category-badge shrink-0">{{ scenario.id }}</span>
         </div>
-        <h3>{{ scenario.name }}</h3>
-        <p>{{ scenario.tasks.length }}개 태스크</p>
         <div class="task-list">
           <template v-for="task in scenario.tasks" :key="task.id">
             <div v-if="task.download?.asset" class="download-task-row">
-              <component
-                :is="releasePageUrl ? 'a' : 'button'"
-                :href="releasePageUrl ? releaseDownloadUrl(task.download.asset) : undefined"
-                :type="releasePageUrl ? undefined : 'button'"
-                class="download-task-link"
-                :aria-busy="checkingAsset === task.download.asset"
-                @click.prevent="downloadAsset(scenario.name, task.name, task.download.asset, $event)"
-              >
-                <span>
-                  <b>{{ task.name }}</b>
+              <b>{{ task.name }}</b>
+              <div class="task-download-actions">
+                <RouterLink
+                  v-if="task.download.readme"
+                  class="download-task-link"
+                  :to="{ name: 'data-readme', params: { scenarioId: scenario.id, taskId: task.id } }"
+                  :aria-label="`${scenario.name} ${task.name} README 읽기`"
+                >
+                  <small>README 읽기</small>
+                </RouterLink>
+                <a
+                  v-if="scenario.id === 'scenario-02' && task.id === 'task-04'"
+                  href="https://github.com/MASLeaderboard/MASLeaderboard.github.io/releases/download/download/fire_edit_videos_1209.zip"
+                  class="download-task-link data-action"
+                  aria-label="Fire Edit DATA 다운로드"
+                >
+                  <small>DATA 다운로드</small>
+                </a>
+                <component
+                  :is="releasePageUrl ? 'a' : 'button'"
+                  :href="releasePageUrl ? releaseDownloadUrl(task.download.asset) : undefined"
+                  :type="releasePageUrl ? undefined : 'button'"
+                  class="download-task-link"
+                  :aria-busy="checkingAsset === task.download.asset"
+                  :aria-label="`${scenario.name} ${task.name} ZIP 다운로드`"
+                  @click.prevent="downloadAsset(scenario.name, task.name, task.download.asset, $event)"
+                >
                   <small>{{ checkingAsset === task.download.asset ? '파일 확인 중…' : 'ZIP 다운로드' }}</small>
-                </span>
-                <AppIcon name="chevron" />
-              </component>
+                  <AppIcon name="chevron" />
+                </component>
+              </div>
             </div>
             <RouterLink
               v-else
@@ -270,3 +291,37 @@ const scenarios = computed(() => store.scenarios.map((scenario) => ({
     </Teleport>
   </div>
 </template>
+
+<style scoped>
+.download-task-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 .5rem;
+  padding-inline-start: 4px;
+  font-size: 12px;
+}
+
+.task-download-actions {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  margin-inline-start: auto;
+}
+
+.task-download-actions .data-action > small {
+  background: #e8efff;
+}
+
+.task-download-actions .download-task-link {
+  width: auto;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.task-download-actions .download-task-link > small {
+  margin-inline-start: 0;
+}
+
+</style>

@@ -9,9 +9,11 @@
         {
           "id": "task-01",
           "name": "지도 제작",
+          "submissionFolder": "01_collab_map",
           "status": "active",
           "download": {
-            "asset": "scenario-01-task-01.zip"
+            "asset": "scenario-01-task-01.zip",
+            "readme": "scenario-01-task-01.md"
           },
           "leaderboard": {
             "title": "기본 협업 지도 제작",
@@ -35,8 +37,10 @@
         },
         {
           "id": "task-02", "name": "사람 찾기", "status": "active",
+          "submissionFolder": "02_collab_search",
           "download": {
-            "asset": "scenario-01-task-02.zip"
+            "asset": "scenario-01-task-02.zip",
+            "readme": "scenario-01-task-02.md"
           },
           "leaderboard": {
             "title": "기본 협업 사람 찾기",
@@ -67,8 +71,10 @@
       "tasks": [
         {
           "id": "task-03", "name": "지도 제작", "status": "active",
+          "submissionFolder": "03_disaster_map",
           "download": {
-            "asset": "scenario-02-task-03.zip"
+            "asset": "scenario-02-task-03.zip",
+            "readme": "scenario-02-task-03.md"
           },
           "leaderboard": {
             "title": "재난 대응 지도 제작",
@@ -92,8 +98,10 @@
         },
         {
           "id": "task-04", "name": "Fire Edit", "status": "active",
+          "submissionFolder": "04_disaster_fire_edit",
           "download": {
-            "asset": "scenario-02-task-04.zip"
+            "asset": "scenario-02-task-04.zip",
+            "readme": "scenario-02-task-04.md"
           },
           "leaderboard": {
             "title": "재난 대응 Fire Edit",
@@ -111,8 +119,10 @@
         },
         {
           "id": "task-05", "name": "화재 사람 찾기", "status": "active",
+          "submissionFolder": "05_disaster_rescue",
           "download": { 
-            "asset": "scenario-02-task-05.zip" 
+            "asset": "scenario-02-task-05.zip",
+            "readme": "scenario-02-task-05.md"
           },
           "leaderboard": {
             "title": "재난 대응 화재 사람 찾기",
@@ -138,8 +148,10 @@
       "tasks": [
         {
           "id": "task-06", "name": "지도 제작", "status": "active",
+          "submissionFolder": "06_orderpick_map",
           "download": { 
-            "asset": "scenario-03-task-06.zip" 
+            "asset": "scenario-03-task-06.zip",
+            "readme": "scenario-03-task-06.md"
           },
           "leaderboard": {
             "title": "오더 피킹 지도 제작",
@@ -160,8 +172,10 @@
         },
         {
           "id": "task-07", "name": "오더 피킹", "status": "active",
+          "submissionFolder": "07_orderpick_orderpick",
           "download": { 
-            "asset": "scenario-03-task-07.zip" 
+            "asset": "scenario-03-task-07.zip",
+            "readme": "scenario-03-task-07.md"
           },
           "leaderboard": {
             "title": "오더 피킹",

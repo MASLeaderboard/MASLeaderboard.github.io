@@ -27,6 +27,18 @@ const routes = [
     meta: { title: 'Data' },
   },
   {
+    path: '/data/:scenarioId/:taskId/readme',
+    name: 'data-readme',
+    component: () => import('../views/ReadmeView.vue'),
+    meta: { title: 'README' },
+  },
+  {
+    path: '/submit',
+    name: 'submit',
+    component: () => import('../views/SubmitView.vue'),
+    meta: { title: 'Submit' },
+  },
+  {
     path: '/upload',
     name: 'upload',
     component: () => import('../views/ExcelToJsonView.vue'),
@@ -35,6 +47,12 @@ const routes = [
   { path: '/:pathMatch(.*)*', redirect: '/overview' },
 ]
 
-const router = createRouter({ history: createWebHashHistory(), routes })
+const router = createRouter({
+  history: createWebHashHistory(),
+  routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (to.name === 'data-readme' || from.name === 'data-readme') return savedPosition ?? { top: 0 }
+  },
+})
 
 export default router

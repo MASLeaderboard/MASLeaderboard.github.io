@@ -6,6 +6,7 @@
     { to: '/leaderboard', label: 'Leaderboard', icon: 'trophy' },
     { to: '/attempts', label: '응시 상세', icon: 'file' },
     { to: '/data', label: 'Data', icon: 'database' },
+    { to: '/submit', label: 'Submit', icon: 'upload' },
     // { to: '/upload', label: '엑셀 업로드', icon: 'upload' },
   ] as const
 </script>
