@@ -246,8 +246,8 @@ const detailColumns = computed<DetailColumn[]>(() => {
                     @keydown.enter="toggleTeam(team.teamId)"
                   >
                     <td class="team-cell">
-                      <span class="team-logo">{{ team.teamName.charAt(0) }}</span>
-                      <b>{{ team.teamName }}</b>
+                      <!-- <span class="team-logo">{{ team.teamName.charAt(0) }}</span> -->
+                      <b class="ml-2!">{{ team.teamName }}</b>
                     </td>
                     <template v-if="!videoMode">
                       <td>{{ team.summaryAttempt?.round }}회차</td>

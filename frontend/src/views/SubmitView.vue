@@ -69,7 +69,7 @@ function submissionUrl(folder?: string) {
         </details>
       </section>
       <section class="submit-guide min-w-0 lg:order-1" aria-labelledby="web-guide-title">
-        <h2 id="web-guide-title" class="web-guide-title text-xl!">GitHub 웹에서 PR 여는 방법</h2>
+        <h2 id="web-guide-title" class="web-guide-title text-xl!">GitHub에서 파일 제출하는 방법</h2>
         <ol class="guide-body list-decimal pl-9!">
           <li><code>팀명.zip</code>을 올리세요. Fire Edit는 <code>팀명.txt</code>를 올리세요.</li>
           <li><b>Commit changes</b>의 첫 번째 제목 입력란에 <b>팀 이름</b>을 적으세요. 예를 들어 <code>team-alpha.zip</code>을 올렸다면 <code>team-alpha</code>를 입력하세요.</li>
@@ -135,7 +135,7 @@ function submissionUrl(folder?: string) {
 }
 
 .task-list .txt-badge {
-  background: #e8efff;
+  background: #fff0e8;
 }
 
 .submit-guide {

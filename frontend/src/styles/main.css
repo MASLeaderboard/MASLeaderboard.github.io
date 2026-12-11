@@ -1074,20 +1074,6 @@ h3 {
   align-items: center;
   gap: 8px;
 }
-.team-logo {
-  width: 25px;
-  height: 25px;
-  border-radius: 7px;
-  display: inline-grid;
-  place-items: center;
-  background: #eaf0ff;
-  color: var(--blue);
-  font-weight: 800;
-}
-.team-logo.baseline {
-  background: #edf0f3;
-  color: #7b818d;
-}
 .you-badge {
   font-size: 7px;
   color: #fff;
@@ -1113,12 +1099,12 @@ h3 {
   background: #eef0f3;
 }
 .status-pill.정상,
-.status-pill.재현됨,
-.status-pill.재현-됨,
+.status-pill.확인,
 .status-pill.active {
   background: #e7f7f1;
   color: #14815e;
 }
+.status-pill.실행-실패,
 .status-pill.재현-안-됨 {
   background: #fff0ef;
   color: #c34e45;

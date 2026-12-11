@@ -17,8 +17,8 @@ const resultHeader = '결과'
 const bytesHeader = '통신량 (B)'
 const savingsHeader = '통신 절약'
 const reproductionStates = [
-  '재현됨', '재현 됨', '확인 중', '확인 못 함', '재현 안 됨',
-  '학습 완료 성능 미재현', '학습완료·성능미재현', '미실시', '실행실패', '실행 실패',
+  '확인', '확인 중', '확인 못 함', '재현 안 됨',
+  '학습 완료 성능 미재현', '미실시', '실행 실패',
 ]
 const measurementStates = ['확인 중', '정상', '실패', '확인 못 함', '다시 잼', '보류', '정상(다시돎)', '정상 (다시 돎)']
 const legacyMetricHeaders = [

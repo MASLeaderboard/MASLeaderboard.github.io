@@ -83,8 +83,7 @@ function formatColumn(value: MetricValue, column: LeaderboardColumn) {
         <td class="cell-rank">{{ row.rank }}</td>
         <td v-for="column in config.columns" :key="column.key" :class="[`cell-${column.format}`, { 'team-cell': column.key === 'team', 'cell-official': column.key === 'formula' }]">
           <template v-if="column.key === 'team'">
-            <span class="team-logo">{{ row.teamName.charAt(0) }}</span>
-            <b>{{ row.teamName }}</b>
+            <b class="ml-2!">{{ row.teamName }}</b>
           </template>
           <span v-else-if="column.format === 'status'" class="status-pill" :class="String(raw(row, column.key) ?? '').replaceAll(' ', '-')">
             {{ display(raw(row, column.key), column.format) }}
@@ -96,7 +95,6 @@ function formatColumn(value: MetricValue, column: LeaderboardColumn) {
         <td class="cell-rank">참고</td>
         <td v-for="column in config.columns" :key="column.key" :class="[`cell-${column.format}`, { 'team-cell': column.key === 'team', 'cell-official': column.key === 'formula' }]">
           <template v-if="column.key === 'team'">
-            <span class="team-logo baseline">B</span>
             <b>기준 정책</b>
           </template>
             <template v-else>{{ display(config.baseline[column.key] ?? null, column.format) }}</template>

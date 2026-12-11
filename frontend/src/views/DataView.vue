@@ -311,7 +311,7 @@ const scenarios = computed(() => store.scenarios.map((scenario) => ({
 }
 
 .task-download-actions .data-action > small {
-  background: #e8efff;
+  background: #fff0e8;
 }
 
 .task-download-actions .download-task-link {

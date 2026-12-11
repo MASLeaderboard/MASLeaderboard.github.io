@@ -36,7 +36,7 @@ const fileSizeLabel = computed(() => {
 const fileInput = ref<HTMLInputElement | null>(null)
 const dragDepth = ref(0)
 const uploadDisabled = computed(() => reading.value || store.loading || Boolean(store.error) || !store.scenarios.length)
-const templateUrl = `${import.meta.env.BASE_URL}templates/results-v2.xlsx`
+const templateUrl = `${import.meta.env.BASE_URL}templates/results.xlsx`
 const counts = computed(() => {
   const snapshot = preview.value?.snapshot
   return snapshot ? [
