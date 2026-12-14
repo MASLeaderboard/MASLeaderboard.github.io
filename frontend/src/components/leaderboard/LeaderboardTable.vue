@@ -12,6 +12,7 @@ function raw(row: RankedResult, key: string): MetricValue {
   if (key === 'team') return row.teamName
   if (key === 'formula') return row.metrics.formula ?? row.rank
   if (key === 'gradedAt') return row.gradedAt ?? null
+  if (key === 'submittedAt') return row.submittedAt ?? null
   return row.metrics[key] ?? null
 }
 const sortedRows = computed(() => [...props.rows].sort((a, b) => {
@@ -57,6 +58,15 @@ function display(value: MetricValue, format: LeaderboardColumn['format']) {
   return String(value)
 }
 function formatColumn(value: MetricValue, column: LeaderboardColumn) {
+  if (column.key === 'submittedAt' && typeof value === 'string') {
+    const date = new Date(value)
+    if (!Number.isNaN(date.getTime())) {
+      return new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit',
+      }).format(date)
+    }
+  }
   if (column.key === 'gradedAt' && typeof value === 'string') {
     return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit' })
       .format(new Date(value))

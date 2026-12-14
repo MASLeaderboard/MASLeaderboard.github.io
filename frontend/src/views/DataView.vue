@@ -261,7 +261,7 @@
                 :to="{ name: 'data-readme', params: { scenarioId: scenario.id, taskId: task.id } }"
                 :aria-label="`${scenario.name} ${task.name} README 읽기`"
               >
-                <small>README 읽기</small>
+                <small>실행 방법</small>
               </RouterLink>
               <a
                 v-if="scenario.id === 'scenario-02' && task.id === 'task-04'"

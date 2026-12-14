@@ -113,7 +113,7 @@
               { "key": "aesthetics", "label": "심미성", "format": "score" },
               { "key": "score", "label": "SCORE", "format": "score" },
               { "key": "entries", "label": "ENTRIES", "format": "number" },
-              { "key": "last", "label": "LAST", "format": "text" }
+              { "key": "submittedAt", "label": "제출 일시 (KST)", "format": "text" }
             ]
           }
         },

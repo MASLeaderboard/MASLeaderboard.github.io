@@ -53,7 +53,7 @@ export const resultSheetLayouts = {
   },
   리더_재난대응_FireEdit: {
     taskId: 'task-04',
-    headers: ['팀명', '채점 일시 (KST)', '정합성', '일관성', '심미성', 'Score', 'Entries', 'Last'],
+    headers: ['팀명', '채점 일시 (KST)', '정합성', '일관성', '심미성', 'Score', 'Entries', '제출 일시 (KST)'],
   },
   리더_재난대응_화재사람찾기: {
     taskId: 'task-05',

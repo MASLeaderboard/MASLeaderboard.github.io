@@ -486,7 +486,7 @@ export function importResultsWorkbook(
         [submittedHeader, 'submittedAt'],
         [gradedHeader, 'gradedAt'],
       ] as const) {
-        if (split && key === 'submittedAt') continue
+        if (split && key === 'submittedAt' && !fire) continue
         if (v2 && key === 'submittedAt' && ['task-05', 'task-06', 'task-07'].includes(task.id))
           continue
         applicable.add(header)
@@ -523,6 +523,12 @@ export function importResultsWorkbook(
     // metricHeaders 순서대로 메트릭 값 파싱
     for (const [header, sourceKey] of boardMetrics) {
       if (row.headers && !row.headers.has(header)) continue
+      if (!split && fire && sourceKey === 'last') {
+        applicable.add(header)
+        const last = fields.label(header, v2)
+        if (last !== undefined) metrics.last = last
+        continue
+      }
       const key = sourceKey === 'modelSize' ? 'communicationBytes' : sourceKey
       const column = columns.get(key)
       if (!column || (header === '일관성' && !fire) || (header === '일치율 (%)' && fire)) continue

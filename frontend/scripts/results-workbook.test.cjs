@@ -22,6 +22,7 @@ for (const [name, layout] of Object.entries(resultSheetLayouts)) {
       /^[A-Z]+7$/.test(address) && cell.v === '시나리오 / 태스크'))
     const textValues = {
       팀명: '예시팀', 완주: '예', 찾음: '예', '채점 일시 (KST)': '2026-12-11 14:30',
+      '제출 일시 (KST)': '2026-12-11 13:45',
       '측정 상태': '확인', '재현 상태': '확인', '찾은 사람 (횟수/전체)': '3/4',
       '완주 (횟수/전체)': '14/15', '끝낸 회차 (횟수/전체)': '14/15',
     }
@@ -47,6 +48,18 @@ for (const [name, layout] of Object.entries(resultSheetLayouts)) {
     assert.equal(rows[0].scenarioId, scenarios.find(scenario =>
       scenario.tasks.some(task => task.id === layout.taskId)).id)
     if (name.startsWith('리더_')) assert.equal(rows[0].gradedAt, '2026-12-11T14:30:00+09:00')
+    if (name === '리더_재난대응_FireEdit') {
+      assert.equal(rows[0].submittedAt, '2026-12-11T13:45:00+09:00')
+      const submittedHeader = Object.keys(sheet).find(address => /^[A-Z]+7$/.test(address)
+        && sheet[address].v === '제출 일시 (KST)')
+      const submittedCell = submittedHeader.replace(/7$/, '8')
+      const valid = sheet[submittedCell]
+      sheet[submittedCell] = { t: 's', v: '확인' }
+      assert(convert().issues.some(issue => issue.sheet === name && issue.column === '제출 일시 (KST)'))
+      delete sheet[submittedCell]
+      assert(convert().issues.some(issue => issue.sheet === name && issue.column === '제출 일시 (KST)'))
+      sheet[submittedCell] = valid
+    }
     delete sheet[checkedCell]
     assert(convert().issues.some(issue => issue.sheet === name && issue.column === checkedHeader && issue.row === 8))
     delete sheet[checkedCell.replace(/8$/, '7')]
