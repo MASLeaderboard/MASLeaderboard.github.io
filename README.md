@@ -142,7 +142,7 @@
 
 ## Resources
 
-**참가에 필요한 안내를 이곳에 모읍니다.**
+**참가에 필요한 데이터 및 결과물 제출 방식 안내**
 
 <p align="center">
   <img src="assets/readme/resources-photo.png" width="100%" alt="시뮬레이션 환경과 지도 자료, 로봇 실습 장비가 정리된 연구용 작업대">
