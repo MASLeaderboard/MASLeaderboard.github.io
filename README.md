@@ -140,47 +140,6 @@
 
 <a name="mas-resources"></a>
 
-## Resources
-
-**참가에 필요한 데이터 및 결과물 제출 방식 안내**
-
-<p align="center">
-  <img src="assets/readme/resources-photo.png" width="100%" alt="시뮬레이션 환경과 지도 자료, 로봇 실습 장비가 정리된 연구용 작업대">
-</p>
-
-<!-- 아래 접기 영역은 디자인용 자리입니다. 실제 문서와 URL을 확정한 뒤 채우세요. -->
-
-<details>
-<summary><strong>DATA & ENVIRONMENT</strong> · 태스크 자료와 실행 환경</summary>
-
-태스크 다운로드와 시뮬레이터 실행 환경 안내를 추가할 영역입니다.
-
-<!-- TODO: Data 페이지 URL, 환경 설치 문서, 태스크 다운로드 링크를 추가하세요. -->
-
-</details>
-
-<details>
-<summary><strong>RULES & EVALUATION</strong> · 참가 규정과 평가 기준</summary>
-
-참가 규정과 태스크별 평가 기준을 추가할 영역입니다.
-
-<!-- TODO: 확정된 참가 규정, 평가 지표, 제출 제한 및 운영 일정을 추가하세요. -->
-
-</details>
-
-<details>
-<summary><strong>SUBMISSION GUIDE</strong> · 결과 제출 안내</summary>
-
-결과물 형식과 제출 방법 안내를 추가할 영역입니다.
-
-<!-- TODO: 실제 Submit URL, 파일 규격, 제출 예시, 확인 절차를 추가하세요. -->
-
-</details>
-
-<br>
-
-<a name="mas-contact"></a>
-
 ## Contact
 
 <p align="center">
