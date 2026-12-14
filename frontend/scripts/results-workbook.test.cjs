@@ -18,6 +18,8 @@ for (const [name, layout] of Object.entries(resultSheetLayouts)) {
   test(name, () => {
     const workbook = structuredClone(template)
     const sheet = workbook.Sheets[name]
+    assert(!Object.entries(sheet).some(([address, cell]) =>
+      /^[A-Z]+7$/.test(address) && cell.v === '시나리오 / 태스크'))
     const textValues = {
       팀명: '예시팀', 완주: '예', 찾음: '예', '채점 일시 (KST)': '2026-12-11 14:30',
       '측정 상태': '확인', '재현 상태': '확인', '찾은 사람 (횟수/전체)': '3/4',
@@ -41,6 +43,9 @@ for (const [name, layout] of Object.entries(resultSheetLayouts)) {
     assert.deepEqual(result.issues, [])
     const rows = name.startsWith('리더_') ? result.snapshot.leaderboard : result.snapshot.attempts
     assert.equal(rows.length, 1)
+    assert.equal(rows[0].taskId, layout.taskId)
+    assert.equal(rows[0].scenarioId, scenarios.find(scenario =>
+      scenario.tasks.some(task => task.id === layout.taskId)).id)
     if (name.startsWith('리더_')) assert.equal(rows[0].gradedAt, '2026-12-11T14:30:00+09:00')
     delete sheet[checkedCell]
     assert(convert().issues.some(issue => issue.sheet === name && issue.column === checkedHeader && issue.row === 8))

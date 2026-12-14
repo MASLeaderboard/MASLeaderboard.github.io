@@ -140,7 +140,7 @@ type Row = {
   line: number
   cells: Map<string, SheetCell>
   sheet?: string
-  taskName?: string
+  taskId?: string
   headers?: Map<string, string>
 }
 
@@ -150,7 +150,7 @@ function inputRows(
   sheetName: string,
   headers: readonly string[],
   issues: WorkbookIssue[],
-  taskName?: string,
+  taskId?: string,
 ): Row[] {
   const sheet = workbook.Sheets[sheetName]
 
@@ -164,7 +164,7 @@ function inputRows(
   }
 
   const labels = new Map(
-    headers.map((header) => [taskName ? resultColumnKey(sheetName, header) : header, header]),
+    headers.map((header) => [taskId ? resultColumnKey(sheetName, header) : header, header]),
   )
   const expected = new Map([...labels].map(([key, label]) => [headerKey(label), key]))
   if (expected.has(headerKey('제출 시각 (초)'))) {
@@ -228,8 +228,8 @@ function inputRows(
         line,
         cells: new Map(),
         sheet: sheetName,
-        taskName,
-        headers: taskName ? labels : undefined,
+        taskId,
+        headers: taskId ? labels : undefined,
       })
     rows.get(line)!.cells.set(column, cell)
   }
@@ -398,7 +398,7 @@ export function importResultsWorkbook(
   function splitRows(prefix: string) {
     return Object.entries(resultSheetLayouts)
       .filter(([name]) => name.startsWith(prefix))
-      .flatMap(([name, layout]) => inputRows(workbook, name, layout.headers, issues, layout.task))
+      .flatMap(([name, layout]) => inputRows(workbook, name, layout.headers, issues, layout.taskId))
   }
   const boardRows = split
     ? splitRows('리더_')
@@ -444,12 +444,18 @@ export function importResultsWorkbook(
     ),
   )
 
+  const activeTasksById = new Map([...activeTasks.values()].map((entry) => [entry.task.id, entry]))
+
   function references(fields: ReturnType<typeof rowFields>, row: Row) {
     const name = fields.label(teamHeader, true)
-    const taskName = row.taskName ?? fields.label(taskHeader, true)
+    const taskName = row.taskId ? undefined : fields.label(taskHeader, true)
     const team = name && teamsByName.get(teamKey(name))
-    const task = taskName && activeTasks.get(headerKey(taskName))
+    const task = row.taskId
+      ? activeTasksById.get(row.taskId)
+      : taskName && activeTasks.get(headerKey(taskName))
     if (name && !team) fields.issue(teamHeader, `“${name}” 팀을 팀목록에 등록하세요.`)
+    if (row.taskId && !task)
+      issues.push({ sheet: row.sheet!, row: row.line, message: '이 시트에 해당하는 활성 태스크를 찾을 수 없습니다.' })
     if (taskName && !task)
       fields.issue(taskHeader, `“${taskName}”은 현재 선택할 수 없는 태스크입니다.`)
     return { team, task }

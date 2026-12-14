@@ -1,7 +1,7 @@
 // The visible input columns in the distributed 15-sheet workbook.
 export const resultSheetLayouts = {
   리더_기본협업_지도제작: {
-    task: '기본 협업 / 지도 제작',
+    taskId: 'task-01',
     headers: [
       '팀명',
       '채점 일시 (KST)',
@@ -19,7 +19,7 @@ export const resultSheetLayouts = {
     ],
   },
   리더_기본협업_사람찾기: {
-    task: '기본 협업 / 사람 찾기',
+    taskId: 'task-02',
     headers: [
       '팀명',
       '채점 일시 (KST)',
@@ -35,7 +35,7 @@ export const resultSheetLayouts = {
     ],
   },
   리더_재난대응_지도제작: {
-    task: '재난 대응 / 지도 제작',
+    taskId: 'task-03',
     headers: [
       '팀명',
       '채점 일시 (KST)',
@@ -52,11 +52,11 @@ export const resultSheetLayouts = {
     ],
   },
   리더_재난대응_FireEdit: {
-    task: '재난 대응 / Fire Edit',
+    taskId: 'task-04',
     headers: ['팀명', '채점 일시 (KST)', '정합성', '일관성', '심미성', 'Score', 'Entries', 'Last'],
   },
   리더_재난대응_화재사람찾기: {
-    task: '재난 대응 / 화재 사람 찾기',
+    taskId: 'task-05',
     headers: [
       '팀명',
       '채점 일시 (KST)',
@@ -70,7 +70,7 @@ export const resultSheetLayouts = {
     ],
   },
   리더_오더피킹_지도제작: {
-    task: '오더 피킹 / 지도 제작',
+    taskId: 'task-06',
     headers: [
       '팀명',
       '채점 일시 (KST)',
@@ -84,7 +84,7 @@ export const resultSheetLayouts = {
     ],
   },
   리더_오더피킹_오더피킹: {
-    task: '오더 피킹 / 오더 피킹',
+    taskId: 'task-07',
     headers: [
       '팀명',
       '채점 일시 (KST)',
@@ -98,7 +98,7 @@ export const resultSheetLayouts = {
     ],
   },
   상세_기본협업_지도제작: {
-    task: '기본 협업 / 지도 제작',
+    taskId: 'task-01',
     headers: [
       '팀명',
       '회차',
@@ -114,7 +114,7 @@ export const resultSheetLayouts = {
     ],
   },
   상세_기본협업_사람찾기: {
-    task: '기본 협업 / 사람 찾기',
+    taskId: 'task-02',
     headers: [
       '팀명',
       '회차',
@@ -130,7 +130,7 @@ export const resultSheetLayouts = {
     ],
   },
   상세_재난대응_지도제작: {
-    task: '재난 대응 / 지도 제작',
+    taskId: 'task-03',
     headers: [
       '팀명',
       '회차',
@@ -148,11 +148,11 @@ export const resultSheetLayouts = {
     ],
   },
   상세_재난대응_FireEdit: {
-    task: '재난 대응 / Fire Edit',
+    taskId: 'task-04',
     headers: ['팀명', '시나리오', '로봇뷰', '정합성', '일관성', '심미성', '생성 속도', '평가 상태'],
   },
   상세_재난대응_화재사람찾기: {
-    task: '재난 대응 / 화재 사람 찾기',
+    taskId: 'task-05',
     headers: [
       '팀명',
       '회차',
@@ -170,7 +170,7 @@ export const resultSheetLayouts = {
     ],
   },
   상세_오더피킹_지도제작: {
-    task: '오더 피킹 / 지도 제작',
+    taskId: 'task-06',
     headers: [
       '팀명',
       '회차',
@@ -188,7 +188,7 @@ export const resultSheetLayouts = {
     ],
   },
   상세_오더피킹_오더피킹: {
-    task: '오더 피킹 / 오더 피킹',
+    taskId: 'task-07',
     headers: [
       '팀명',
       '회차',
