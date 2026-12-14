@@ -37,23 +37,21 @@
 
 시나리오별 태스크를 내려받아 시뮬레이션에서 실행하고, 제출한 결과의 평가를 리더보드에서 확인하는 로보틱스 챌린지입니다.
 
-<!-- TODO: 챌린지의 목적, 대상 참가자, 핵심 연구 주제를 2~3문장으로 추가하세요. -->
-
 <table>
   <tr>
     <td width="33%" valign="top">
       <strong>EXPLORE</strong><br>
-      <sub>공간을 이해하다</sub>
+      <sub>공간 이해</sub>
       <p>여러 로봇이 환경을 탐색하고 지도를 만듭니다.</p>
     </td>
     <td width="33%" valign="top">
       <strong>COLLABORATE</strong><br>
-      <sub>함께 문제를 풀다</sub>
+      <sub>공동 작업</sub>
       <p>탐색과 작업을 나누어 공통의 목표를 수행합니다.</p>
     </td>
     <td width="33%" valign="top">
       <strong>EVALUATE</strong><br>
-      <sub>결과를 확인하다</sub>
+      <sub>결과 확인</sub>
       <p>태스크 수행 결과를 제출하고 평가 결과를 비교합니다.</p>
     </td>
   </tr>
@@ -108,8 +106,6 @@
 |  06  | 오더 피킹 | 지도 제작      |
 |  07  | 오더 피킹 | 오더 피킹      |
 
-<!-- TODO: 각 태스크의 공식 배포 경로와 설명 문서가 확정되면 링크를 추가하세요. -->
-
 </details>
 
 <br>
@@ -134,8 +130,6 @@
   </tr>
 </table>
 
-<!-- TODO: 참가 신청, 실행 환경 설치, 제출 절차가 확정되면 이 아래에 추가하세요. -->
-
 <br>
 
 <a name="mas-resources"></a>
@@ -157,7 +151,7 @@
 </p>
 
 <p align="center">
-  <a href="https://masleaderboard.github.io/"><strong>리더보드 홈페이지 방문 →</strong></a>
+  <a href="https://masleaderboard.github.io/"><strong>리더보드 홈페이지 접속</strong></a>
 </p>
 
 <br>
