@@ -222,7 +222,7 @@ const detailColumns = computed<DetailColumn[]>(() => {
           </div>
         </div>
         <div class="table-shell">
-          <div class="table-scroll">
+          <div :key="activeTask.id" class="table-scroll results-table-scroll" tabindex="0" role="region" aria-label="팀별 응시 결과 표">
             <table class="leader-table attempts-summary-table">
               <thead>
                 <tr>
@@ -292,7 +292,7 @@ const detailColumns = computed<DetailColumn[]>(() => {
             상세 닫기
           </button>
         </div>
-        <div class="table-scroll">
+        <div :key="selectedTeam.teamId" class="table-scroll results-table-scroll" tabindex="0" role="region" aria-label="선택한 팀의 상세 기록 표">
             <table class="leader-table attempt-detail-table">
             <thead>
               <tr>
@@ -333,10 +333,6 @@ const detailColumns = computed<DetailColumn[]>(() => {
   }
   .attempt-detail-section { 
     animation: detail-in 160ms ease-out; 
-  }
-  .attempt-detail-table th, 
-  .attempt-detail-table td { 
-    padding-block: 14px; 
   }
   .detail-close-button { 
     border: 1px solid var(--line); 

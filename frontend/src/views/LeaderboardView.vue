@@ -103,7 +103,7 @@ function selectScenario(id: string) {
             <span>업데이트 {{ updated }}</span>
           </div>
         </div>
-        <LeaderboardTable :config="activeTask.leaderboard" :rows="rows" />
+        <LeaderboardTable :key="activeTask.id" :config="activeTask.leaderboard" :rows="rows" />
       </section>
       <section v-else class="panel">
         <h2>등록된 과제가 없습니다.</h2>

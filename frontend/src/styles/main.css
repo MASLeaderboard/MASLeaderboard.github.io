@@ -969,6 +969,22 @@ h3 {
 .table-scroll {
   overflow-x: auto;
 }
+.results-table-scroll {
+  --results-row-height: 48px;
+  height: calc(9 * var(--results-row-height));
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.results-table-scroll .leader-table :is(th, td) {
+  box-sizing: border-box;
+  height: var(--results-row-height);
+  padding-block: 0;
+}
+.results-table-scroll .leader-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
 .leader-table,
 .admin-table {
   border-collapse: collapse;

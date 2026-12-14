@@ -77,7 +77,7 @@ function formatColumn(value: MetricValue, column: LeaderboardColumn) {
 
 <template>
   <div class="table-shell">
-    <div class="table-scroll">
+    <div class="table-scroll results-table-scroll" tabindex="0" role="region" aria-label="리더보드 결과 표">
       <table class="leader-table stable-leader-table">
         <thead>
           <tr>
